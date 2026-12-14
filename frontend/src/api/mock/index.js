@@ -8,9 +8,21 @@ import setupStatisticsMock from './statisticsMock';
 import setupPaymentMock from './paymentMock';
 
 export function setupMockApi(apiInstance) {
-  const mock = new MockAdapter(apiInstance, { delayResponse: 500 });
+  const mock = new MockAdapter(apiInstance, { delayResponse: 300 });
 
+  // Pass all real Express backend routes through to the live server first
+  mock.onPost(/\/auth\/(login|register|telegram-login|logout)$/).passThrough();
+  mock.onDelete(/\/auth\/logout$/).passThrough();
+  mock.onGet(/\/auth\/me$/).passThrough();
+  mock.onAny(/\/users(\/.*)?$/).passThrough();
+  mock.onAny(/\/services(\/.*)?$/).passThrough();
+  mock.onAny(/\/categories(\/.*)?$/).passThrough();
+  mock.onAny(/\/appointments(\/.*)?$/).passThrough();
+  mock.onPost(/\/payments\/aba\/(create|check|callback)$/).passThrough();
+  mock.onPost(/\/uploads\/image$/).passThrough();
+  mock.onGet(/\/health$/).passThrough();
 
+  // Keep mocks only for legacy/demo routes not backed by Express
   setupAuthMock(mock);
   setupRoomMock(mock);
   setupReportMock(mock);
@@ -31,5 +43,5 @@ export function setupMockApi(apiInstance) {
       return [200, { success: true, message: 'Success (Mocked)', data: {} }];
   });
 
-  console.log('[Mock API] Setup complete.');
+  console.log('[Mock API] Live backend pass-through enabled; legacy mocks ready.');
 }

@@ -5,6 +5,7 @@ import categoryRoutes from './category.routes';
 import serviceRoutes from './service.routes';
 import appointmentRoutes from './appointment.routes';
 import paymentRoutes from './payment.routes';
+import uploadRoutes from './upload.routes';
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use('/categories', categoryRoutes);
 router.use('/services', serviceRoutes);
 router.use('/appointments', appointmentRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/uploads', uploadRoutes);
 
 export default router;

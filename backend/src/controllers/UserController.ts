@@ -46,12 +46,13 @@ export class UserController {
       }
 
       const { name, phone, avatar, specialistRole } = req.body;
-      const updated = await userService.updateUser(userId, {
-        name,
-        phone,
-        avatar,
-        specialistRole,
-      });
+      const updatePayload: Record<string, any> = {};
+      if (name !== undefined) updatePayload.name = name;
+      if (phone !== undefined) updatePayload.phone = phone;
+      if (avatar !== undefined) updatePayload.avatar = avatar;
+      if (specialistRole !== undefined) updatePayload.specialistRole = specialistRole;
+
+      const updated = await userService.updateUser(userId, updatePayload);
 
       res.status(200).json({
         success: true,

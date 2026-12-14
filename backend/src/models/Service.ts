@@ -37,7 +37,7 @@ export class Service {
   @Column({ nullable: true })
   badge: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'longtext', nullable: true })
   image: string;
 
   @Column({ default: 'Active' })

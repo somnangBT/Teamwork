@@ -13,4 +13,12 @@ router.post('/telegram-login', (req, res) => authController.telegramLogin(req, r
 // Protected routes
 router.get('/me', authenticateToken, (req, res) => authController.getMe(req, res));
 
+// Stateless JWT logout acknowledgement
+router.post('/logout', (_req, res) => {
+  res.status(200).json({ success: true, message: 'Logged out successfully' });
+});
+router.delete('/logout', (_req, res) => {
+  res.status(200).json({ success: true, message: 'Logged out successfully' });
+});
+
 export default router;

@@ -1,12 +1,14 @@
 import { io } from "socket.io-client";
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
-let socketOrigin = apiBaseUrl;
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "/api";
+let socketOrigin = undefined;
 
-try {
-    const url = new URL(apiBaseUrl);
-    socketOrigin = url.origin;
-} catch (e) { }
+if (/^https?:\/\//i.test(apiBaseUrl)) {
+    try {
+        const url = new URL(apiBaseUrl);
+        socketOrigin = url.origin;
+    } catch (e) { }
+}
 
 import Cookies from "js-cookie";
 

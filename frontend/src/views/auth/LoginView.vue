@@ -1,153 +1,110 @@
 <template>
-  <div class="auth-page-wrapper p-3">
-    <div class="auth-container">
-      <!-- Left Showcase Panel (Desktop) -->
-      <div class="auth-showcase d-none d-lg-flex">
-        <div class="ambient-glow"></div>
+  <div class="auth-canvas">
+    <!-- Full-Screen Salon Background -->
+    <img
+      src="/images/salon_hero.jpg"
+      alt="Tiki Tiki Beauty Salon ambiance"
+      class="auth-bg-image"
+    />
+    <div class="auth-bg-veil" aria-hidden="true"></div>
 
-        <div class="hero-badge">
-          <span class="status-dot"></span>
-          Tiki Tiki Beauty Salon &amp; Care
+    <!-- Centered Frosted Glass Login Card -->
+    <main class="auth-center-stage">
+      <section class="glass-login-card" aria-label="Sign in">
+        <div class="card-heading">
+          <h1 class="login-title">Login</h1>
+          <p class="login-subtitle">Nice to see you again!</p>
         </div>
 
-        <div class="hero-body">
-          <h2 class="hero-title">
-            Luxury Hair Artistry &amp;<br />
-            <span>Holistic Beauty Rituals</span>
-          </h2>
-          <p class="hero-desc">
-            Book signature blowouts and head spas, manage your hair &amp; skin beauty profile, track orders, or step into the salon operations portal.
-          </p>
-
-          <div class="d-flex flex-column gap-3">
-            <div class="feature-item">
-              <div class="feature-icon-wrapper">
-                <CalendarCheck :size="20" />
-              </div>
-              <div class="feature-info">
-                <h4>Instant Online Booking</h4>
-                <p>Choose your favorite stylist, date, and serene suite in seconds.</p>
-              </div>
-            </div>
-            <div class="feature-item">
-              <div class="feature-icon-wrapper">
-                <ShoppingBag :size="20" />
-              </div>
-              <div class="feature-info">
-                <h4>Curated Beauty Store</h4>
-                <p>Botanical shampoos, luxury argan oils, serums, and salon styling kits.</p>
-              </div>
-            </div>
-            <div class="feature-item">
-              <div class="feature-icon-wrapper">
-                <ShieldCheck :size="20" />
-              </div>
-              <div class="feature-info">
-                <h4>Salon Management Portal</h4>
-                <p>Full admin suite for appointments, inventory, orders, CRM, and staff.</p>
-              </div>
-            </div>
-          </div>
+        <!-- Pill Form Inputs -->
+        <div class="glass-form-wrap">
+          <LoginForm ref="loginFormRef" @submit="handleValidSubmit" />
         </div>
 
-        <div class="hero-footer">
-          <div class="stat-box">
-            <span class="stat-num">4.9★</span>
-            <span class="stat-lbl">Client Rating</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num">100%</span>
-            <span class="stat-lbl">Organic Botanicals</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num">Daily</span>
-            <span class="stat-lbl">08:30 – 20:00</span>
-          </div>
-        </div>
-      </div>
+        <!-- Pill Sign In Button -->
+        <button
+          type="submit"
+          form="login-form"
+          class="signin-pill-btn"
+          :disabled="isLoading"
+        >
+          <span>{{ isLoading ? 'Signing in...' : 'Sign In' }}</span>
+          <ArrowRight v-if="!isLoading" :size="16" />
+        </button>
 
-      <!-- Right Form Panel -->
-      <div class="auth-form-panel p-4 p-lg-5">
-        <div class="auth-form-inner">
-          <router-link to="/" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-4 text-muted back-btn">
-            <ArrowLeft :size="16" />
-            <span>Back to Storefront</span>
+        <!-- Minimal OR Divider -->
+        <div class="or-divider" role="separator">
+          <span>OR</span>
+        </div>
+
+        <!-- Telegram Quick Sign-In Pill -->
+        <div class="social-stack">
+          <div
+            v-if="canUseTelegramWidget"
+            ref="telegramWidgetContainer"
+            class="telegram-widget-box"
+          ></div>
+
+          <button
+            type="button"
+            class="social-pill-btn"
+            :disabled="isTelegramLoading"
+            @click="handleDirectTelegramAuth"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" class="tg-icon" aria-hidden="true">
+              <path
+                d="M21.928 2.54a1.326 1.326 0 0 0-1.397-.205L2.348 10.457a1.326 1.326 0 0 0 .07 2.457l5.064 1.777 1.933 6.072a1.327 1.327 0 0 0 2.23.473l2.87-2.73 4.988 3.684a1.326 1.326 0 0 0 2.083-.757L23.957 3.96a1.326 1.326 0 0 0-.25-1.077 1.326 1.326 0 0 0-.82-.343zM8.32 13.918l-.513 3.48-1.04-3.268 11.23-7.07-9.677 6.858z"
+                fill="currentColor"
+              />
+            </svg>
+            <span>{{ isTelegramLoading ? 'Connecting Telegram...' : 'Login with Telegram' }}</span>
+          </button>
+        </div>
+
+        <!-- Centered Footer Links -->
+        <div class="card-links">
+          <router-link to="/forgot-password" class="forgot-link">
+            Forgot Password?
           </router-link>
-
-          <div class="d-flex align-items-center mb-2">
-            <span class="fw-bolder fs-4" style="color: var(--text-heading-color);">Tiki Tiki</span>
-          </div>
-
-          <h1 class="h3 fw-bold mb-1" style="color: var(--text-heading-color);">Welcome back</h1>
-          <p class="text-muted small mb-4">Sign in to manage bookings, orders, or the salon dashboard.</p>
-
-          <LoginForm ref="loginFormRef" class="mb-3" @submit="handleValidSubmit" />
-
-          <div class="d-flex justify-content-between align-items-center mb-3 small">
-            <router-link to="/register" class="text-decoration-none fw-semibold text-primary">
-              Create account
-            </router-link>
-            <router-link to="/forgot-password" class="text-decoration-none text-primary">
-              Forgot Password?
-            </router-link>
-          </div>
-
-          <BaseButton :isLoading="isLoading" type="submit" form="login-form" class="w-100 justify-content-center mb-3">
-            {{ isLoading ? 'Signing in...' : 'Sign In' }}
-          </BaseButton>
-
-          <!-- Divider -->
-          <div class="d-flex align-items-center my-3">
-            <hr class="flex-grow-1 border-secondary-subtle my-0" />
-            <span class="px-2 text-muted small fw-medium" style="font-size: 0.78rem;">or continue with</span>
-            <hr class="flex-grow-1 border-secondary-subtle my-0" />
-          </div>
-
-          <!-- Telegram Login Block -->
-          <div class="telegram-login-wrapper mb-3 text-center">
-            <!-- Official Telegram Widget Container -->
-            <div ref="telegramWidgetContainer" class="telegram-widget-box d-flex justify-content-center mb-2"></div>
-
-            <!-- Alternative / Direct Telegram Button -->
-            <button
-              type="button"
-              class="btn btn-telegram w-100 d-flex align-items-center justify-content-center gap-2 py-2.5 rounded-3 fw-semibold shadow-sm"
-              :disabled="isTelegramLoading"
-              @click="handleDirectTelegramAuth"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M21.928 2.54a1.326 1.326 0 0 0-1.397-.205L2.348 10.457a1.326 1.326 0 0 0 .07 2.457l5.064 1.777 1.933 6.072a1.327 1.327 0 0 0 2.23.473l2.87-2.73 4.988 3.684a1.326 1.326 0 0 0 2.083-.757L23.957 3.96a1.326 1.326 0 0 0-.25-1.077 1.326 1.326 0 0 0-.82-.343zM8.32 13.918l-.513 3.48-1.04-3.268 11.23-7.07-9.677 6.858z" fill="currentColor"/>
-              </svg>
-              <span>{{ isTelegramLoading ? 'Connecting Telegram...' : 'Login with Telegram' }}</span>
-              <span class="badge bg-white text-dark rounded-pill px-2 py-0.5 small fw-normal ms-1" style="font-size: 0.72rem;">@{{ botUsername }}</span>
-            </button>
-          </div>
-
-          <!-- Quick Demo Fill Helpers -->
-          <div class="p-3 rounded-3 border" style="background: var(--surface-ground);">
-            <div class="small fw-semibold mb-2 text-muted">Quick Demo Access</div>
-            <div class="d-flex flex-wrap gap-2">
-              <BaseButton type="button" variant="outline-primary" class="flex-grow-1 btn-sm" @click="quickDemo('customer')">
-                Customer Demo
-              </BaseButton>
-              <BaseButton type="button" variant="outline-secondary" class="flex-grow-1 btn-sm" @click="quickDemo('admin')">
-                Admin Demo
-              </BaseButton>
-              <BaseButton type="button" variant="outline-info" class="flex-grow-1 btn-sm" @click="quickTelegramDemo">
-                Telegram Demo
-              </BaseButton>
-            </div>
-          </div>
+          <p class="signup-line">
+            New to Tiki Tiki?
+            <router-link to="/register" class="signup-link">Sign Up</router-link>
+          </p>
         </div>
-      </div>
-    </div>
+
+        <!-- Subtle Inline Quick Demo Fill -->
+        <div class="demo-bar">
+          <span class="demo-label">Demo:</span>
+          <button type="button" class="demo-link" @click="quickDemo('customer')">Customer</button>
+          <span class="demo-dot" aria-hidden="true">·</span>
+          <button type="button" class="demo-link" @click="quickDemo('admin')">Admin</button>
+          <span class="demo-dot" aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="demo-link"
+            :disabled="isTelegramLoading"
+            @click="quickTelegramDemo"
+          >
+            Telegram
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Minimal Footer -->
+    <footer class="auth-bottom-footer">
+      <router-link to="/" class="footer-link">Storefront</router-link>
+      <router-link to="/services" class="footer-link">Services</router-link>
+      <router-link to="/booking" class="footer-link">Booking</router-link>
+      <span class="footer-copy">© {{ currentYear }} Tiki Tiki Salon All Rights Reserved</span>
+    </footer>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ArrowLeft, CalendarCheck, ShoppingBag, ShieldCheck } from '@lucide/vue'
+import { ArrowRight } from '@lucide/vue'
 import LoginForm from '@/components/forms/LoginForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useProfile } from '@/composables/useProfile'
@@ -155,8 +112,9 @@ import { useProfile } from '@/composables/useProfile'
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
-const { updateAccount } = useProfile()
+const { setAccountFromBackend } = useProfile()
 
+const currentYear = new Date().getFullYear()
 const loginFormRef = ref(null)
 const isLoading = ref(false)
 const demoTarget = ref('customer')
@@ -165,10 +123,23 @@ const botUsername = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'salonauthbot'
 const telegramWidgetContainer = ref(null)
 const isTelegramLoading = ref(false)
 
+// Telegram Login Widget only works on public HTTPS domains configured in @BotFather (/setdomain)
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname)
+const canUseTelegramWidget =
+  typeof window !== 'undefined' &&
+  window.location.protocol === 'https:' &&
+  !isLocalhost &&
+  !window.location.hostname.endsWith('.trycloudflare.com')
+
 const quickDemo = (target) => {
   demoTarget.value = target
   if (loginFormRef.value) {
-    loginFormRef.value.setFieldValue('email', target === 'admin' ? 'admin@tikisalon.com' : 'alisa.gitten2910@gmail.com')
+    loginFormRef.value.setFieldValue(
+      'email',
+      target === 'admin' ? 'admin@tikisalon.com' : 'alisa.gitten2910@gmail.com'
+    )
     loginFormRef.value.setFieldValue('password', 'password123')
   }
 }
@@ -183,12 +154,16 @@ const handleValidSubmit = async (values) => {
 
     if (!result) return
 
+    if (result.user) {
+      setAccountFromBackend(result.user)
+    }
+
+    const roleName = result.user?.role?.name || result.user?.role || ''
     if (route.query.redirect) {
       router.push(String(route.query.redirect))
-    } else if (demoTarget.value === 'admin' || values.email.includes('admin')) {
+    } else if (roleName === 'ADMIN' || demoTarget.value === 'admin' || values.email.includes('admin')) {
       router.push('/admin/dashboard')
     } else {
-      updateAccount({ email: values.email.trim() })
       router.push('/profile')
     }
   } finally {
@@ -196,21 +171,28 @@ const handleValidSubmit = async (values) => {
   }
 }
 
-// Telegram Authentication Handler
 const handleTelegramUser = async (tgUser) => {
   isTelegramLoading.value = true
   try {
     const result = await authStore.loginWithTelegram(tgUser)
     if (!result) return
 
-    const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || tgUser.username || 'Telegram User'
-    const email = tgUser.username ? `${tgUser.username}@telegram.org` : `tg_${tgUser.id}@telegram.org`
-
-    updateAccount({
-      name: fullName,
-      email: email,
-      avatar: tgUser.photo_url || undefined
-    })
+    if (result.user) {
+      setAccountFromBackend(result.user)
+    } else {
+      const fullName =
+        [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') ||
+        tgUser.username ||
+        'Telegram User'
+      const email = tgUser.username
+        ? `${tgUser.username}@telegram.org`
+        : `tg_${tgUser.id}@telegram.org`
+      setAccountFromBackend({
+        name: fullName,
+        email,
+        avatar: tgUser.photo_url || undefined
+      })
+    }
 
     if (route.query.redirect) {
       router.push(String(route.query.redirect))
@@ -223,8 +205,6 @@ const handleTelegramUser = async (tgUser) => {
 }
 
 const handleDirectTelegramAuth = () => {
-  // If Telegram Login Widget is already present in container, user can click it.
-  // Otherwise, open the Telegram bot link directly:
   window.open(`https://t.me/${botUsername}?start=auth_login`, '_blank')
 }
 
@@ -240,19 +220,17 @@ const quickTelegramDemo = () => {
 }
 
 onMounted(() => {
-  // Global callback for Telegram Login Widget
   window.onTelegramAuth = (user) => {
     handleTelegramUser(user)
   }
 
-  // Inject Official Telegram Login Widget script
-  if (telegramWidgetContainer.value) {
+  if (canUseTelegramWidget && telegramWidgetContainer.value) {
     const script = document.createElement('script')
     script.async = true
     script.src = 'https://telegram.org/js/telegram-widget.js?22'
     script.setAttribute('data-telegram-login', botUsername)
     script.setAttribute('data-size', 'large')
-    script.setAttribute('data-radius', '10')
+    script.setAttribute('data-radius', '20')
     script.setAttribute('data-request-access', 'write')
     script.setAttribute('data-userpic', 'true')
     script.setAttribute('data-onauth', 'onTelegramAuth(user)')
@@ -268,194 +246,369 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.auth-page-wrapper {
-  min-height: 100vh;
-  background-color: var(--body-bg-color);
-  display: flex;
-}
-
-.auth-container {
-  width: 100%;
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-}
-
-.auth-showcase {
-  flex: 1.15;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-color) 16%, transparent) 0%, transparent 100%);
-  border-radius: 20px;
+.auth-canvas {
   position: relative;
+  min-height: 100vh;
+  width: 100%;
   overflow: hidden;
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 3.5rem;
+  padding: 28px 20px 24px;
+  background-color: #f4efe9;
 }
 
-.ambient-glow {
-  position: absolute;
-  top: -20%;
-  left: -20%;
-  width: 70%;
-  height: 70%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--primary-color) 28%, transparent) 0%, transparent 70%);
-  filter: blur(80px);
+/* Full-Bleed Salon Background */
+.auth-bg-image {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.03);
+  filter: saturate(0.95) brightness(1.04);
   pointer-events: none;
+  z-index: 0;
 }
 
-.hero-badge {
+/* Soft bright airy veil so the salon photo shines softly behind the glass card */
+.auth-bg-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 250, 244, 0.72) 0%, rgba(255, 248, 241, 0.36) 55%, rgba(246, 236, 226, 0.52) 100%),
+    linear-gradient(180deg, rgba(255, 252, 248, 0.52) 0%, rgba(255, 247, 238, 0.22) 50%, rgba(245, 234, 222, 0.56) 100%);
+}
+
+/* Top Centered Brand */
+.auth-top-brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.brand-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--primary-color-soft);
+  text-decoration: none;
+  color: #1e293b;
   padding: 6px 14px;
-  border-radius: 50px;
-  font-size: 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.brand-pill:hover {
+  background: rgba(255, 255, 255, 0.82);
+  transform: translateY(-1px);
+}
+
+.brand-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #ea7a38 0%, #c9581b 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-title {
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--primary-color);
-  align-self: flex-start;
-  position: relative;
-  z-index: 1;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+  color: #0f172a;
 }
 
-.status-dot {
-  width: 7px;
-  height: 7px;
-  background-color: var(--primary-color);
-  border-radius: 50%;
-}
-
-.hero-body {
+/* Centered Glass Card */
+.auth-center-stage {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: auto 0;
+  padding: 24px 0;
 }
 
-.hero-title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  line-height: 1.25;
-  margin-bottom: 1rem;
-  color: var(--text-heading-color);
-}
-
-.hero-title span {
-  color: var(--primary-color);
-}
-
-.hero-desc {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--text-base);
-  margin-bottom: 2rem;
-  max-width: 480px;
-}
-
-.feature-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.feature-icon-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--primary-color-soft);
-  color: var(--primary-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.feature-info h4 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin: 0 0 2px 0;
-  color: var(--text-heading-color);
-}
-
-.feature-info p {
-  font-size: 0.84rem;
-  margin: 0;
-  color: var(--text-base);
-  opacity: 0.85;
-}
-
-.hero-footer {
-  display: flex;
-  gap: 36px;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-clr);
-  position: relative;
-  z-index: 1;
-}
-
-.stat-box {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-num {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--text-heading-color);
-}
-
-.stat-lbl {
-  font-size: 0.72rem;
-  color: var(--secondary-color);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.auth-form-panel {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.auth-form-inner {
+.glass-login-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 396px;
+  padding: 32px 30px 26px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
 
-.back-btn:hover {
-  color: var(--primary-color) !important;
+@media (max-width: 480px) {
+  .glass-login-card {
+    padding: 26px 20px 22px;
+    border-radius: 20px;
+  }
 }
 
-.telegram-login-wrapper {
+.card-heading {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.login-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.02em;
+}
+
+.login-subtitle {
+  font-size: 0.84rem;
+  color: #475569;
+  margin: 0;
+}
+
+/* Social Pill Stack */
+.social-stack {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.telegram-widget-box {
+  display: flex;
+  justify-content: center;
 }
 
 .telegram-widget-box:empty {
-  display: none !important;
+  display: none;
 }
 
-.btn-telegram {
-  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
-  color: #ffffff;
-  border: none;
-  font-size: 0.92rem;
-  transition: all 0.2s ease-in-out;
+.social-pill-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 
-.btn-telegram:hover {
-  background: linear-gradient(135deg, #249cdb 0%, #1d8ec4 100%);
-  color: #ffffff;
+.social-pill-btn:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(34, 158, 217, 0.35);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(34, 158, 217, 0.35);
 }
 
-.btn-telegram:active {
+.social-pill-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.tg-icon {
+  color: #229ed9;
+}
+
+/* Minimal OR Divider */
+.or-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0 14px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+/* Pill-styled Inputs inside LoginForm */
+.glass-form-wrap {
+  margin-bottom: 18px;
+}
+
+.glass-form-wrap :deep(label),
+.glass-form-wrap :deep(.form-label) {
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  margin-bottom: 5px !important;
+}
+
+.glass-form-wrap :deep(input.form-control),
+.glass-form-wrap :deep(.form-control),
+.glass-form-wrap :deep(.p-inputtext),
+.glass-form-wrap :deep(input[type="email"]),
+.glass-form-wrap :deep(input[type="password"]),
+.glass-form-wrap :deep(input[type="text"]) {
+  height: 42px;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  padding-left: 16px !important;
+  padding-right: 40px !important;
+  font-size: 0.86rem !important;
+  color: #0f172a !important;
+}
+
+.glass-form-wrap :deep(input.form-control:focus),
+.glass-form-wrap :deep(.form-control:focus) {
+  background: #ffffff !important;
+  border-color: var(--primary-color, #ea7a38) !important;
+}
+
+/* Primary Pill Sign In Button */
+.signin-pill-btn {
+  width: 100%;
+  height: 43px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ea7a38 0%, #d46222 100%);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.signin-pill-btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.signin-pill-btn:active:not(:disabled) {
   transform: translateY(0);
+}
+
+.signin-pill-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Centered Links */
+.card-links {
+  text-align: center;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.forgot-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-color, #d46222);
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.signup-line {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.signup-link {
+  font-weight: 600;
+  color: var(--primary-color, #d46222);
+  text-decoration: none;
+  margin-left: 3px;
+}
+
+.signup-link:hover {
+  text-decoration: underline;
+}
+
+/* Subtle Inline Quick Demo Bar */
+.demo-bar {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+}
+
+.demo-label {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.demo-dot {
+  color: #94a3b8;
+}
+
+.demo-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.demo-link:hover:not(:disabled) {
+  color: var(--primary-color, #ea7a38);
+  text-decoration: underline;
+}
+
+.demo-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Minimal Bottom Footer */
+.auth-bottom-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.76rem;
+  color: #334155;
+}
+
+.footer-link {
+  color: #334155;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+  color: var(--primary-color, #ea7a38);
+}
+
+.footer-copy {
+  color: #475569;
 }
 </style>

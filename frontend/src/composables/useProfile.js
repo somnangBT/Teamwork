@@ -1,4 +1,7 @@
 import { ref, computed, watch } from 'vue'
+import axios from 'axios'
+import Cookies from 'js-cookie'
+import { uploadImageToServer, syncProfileToBackend, resolveAssetUrl, isRealJwt } from '@/utils/uploadImage'
 
 const KEYS = {
   account: 'tiki_profile_account',
@@ -138,8 +141,67 @@ export function useProfile() {
   const defaultAddress = computed(() => addresses.value.find(a => a.isDefault) || addresses.value[0] || null)
   const defaultBilling = computed(() => billingMethods.value.find(b => b.isDefault) || billingMethods.value[0] || null)
 
-  const updateAccount = (fields) => {
-    account.value = { ...account.value, ...fields }
+  const setAccountFromBackend = (backendUser) => {
+    if (!backendUser) return account.value
+    const next = {
+      ...account.value,
+      id: backendUser.id ?? account.value.id,
+      name: backendUser.name || account.value.name,
+      email: backendUser.email || account.value.email,
+      phone: backendUser.phone || account.value.phone,
+      avatar: backendUser.avatar ? resolveAssetUrl(backendUser.avatar) : account.value.avatar,
+      role: backendUser.role?.name || backendUser.role || account.value.role
+    }
+    account.value = next
+    saveJson(KEYS.account, next)
+    return next
+  }
+
+  const fetchAccountFromBackend = async () => {
+    const token = Cookies.get('accessToken')
+    if (!isRealJwt(token)) return account.value
+
+    try {
+      const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+      const res = await axios.get(`${baseUrl}/auth/me`, {
+        withCredentials: true,
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`
+        }
+      })
+      const backendUser = res.data?.data || res.data?.user
+      if (backendUser) {
+        return setAccountFromBackend(backendUser)
+      }
+    } catch (err) {
+      console.warn('Could not fetch profile from backend:', err)
+    }
+    return account.value
+  }
+
+  const updateAccount = async (fields) => {
+    const nextFields = { ...fields }
+
+    if (typeof nextFields.avatar === 'string' && nextFields.avatar.startsWith('data:image/')) {
+      try {
+        const uploaded = await uploadImageToServer(nextFields.avatar, 'avatars')
+        nextFields.avatar = uploaded.url
+      } catch (err) {
+        console.warn('Avatar upload to backend failed, keeping local image:', err)
+      }
+    }
+
+    account.value = { ...account.value, ...nextFields }
+    saveJson(KEYS.account, account.value)
+
+    try {
+      await syncProfileToBackend(nextFields)
+    } catch (err) {
+      console.warn('Profile sync to backend failed:', err)
+    }
+
+    return account.value
   }
 
   const addPet = (petData) => {
@@ -298,6 +360,8 @@ export function useProfile() {
     favoriteProductIds,
     defaultAddress,
     defaultBilling,
+    setAccountFromBackend,
+    fetchAccountFromBackend,
     updateAccount,
     addPet,
     updatePet,

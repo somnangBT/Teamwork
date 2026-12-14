@@ -32,7 +32,7 @@ export class User {
   @Column({ nullable: true })
   phone: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'longtext', nullable: true })
   avatar: string;
 
   @Column({ nullable: true, unique: true })

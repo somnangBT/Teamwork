@@ -17,6 +17,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     const fullName = computed(() => {
         if (!user.value) return '';
+        if (user.value.name) return user.value.name;
         return `${user.value.lastName ?? ''} ${user.value.firstName ?? ''}`.trim();
     });
 
@@ -78,8 +79,36 @@ export const useAuthStore = defineStore('auth', () => {
                 localStorage.setItem('changePasswordToken', data.changePasswordToken);
                 return { requirePasswordChange: true };
             }
-            if (data?.tokens) {
-                setTokens({ access: data.tokens.accessToken });
+            const access = data?.tokens?.accessToken || data?.token || data?.accessToken;
+            if (access) {
+                setTokens({ access });
+                user.value = data.user;
+                joinSocketRooms();
+            }
+
+            return data;
+        } catch (error) {
+            handleApiError(error, toastStore);
+            return null;
+        }
+    };
+
+    const register = async (payload) => {
+        try {
+            if (!payload.name || !payload.email || !payload.password) {
+                throw new Error('Name, Email, and Password are required!');
+            }
+
+            const response = await api.post('/auth/register', payload);
+            const data = response.data?.data;
+
+            toastStore.showToast(response?.data?.message || 'Registration successful', 'success');
+
+            const access = data?.tokens?.accessToken || data?.token || data?.accessToken;
+            if (access) {
+                setTokens({ access });
+            }
+            if (data?.user) {
                 user.value = data.user;
                 joinSocketRooms();
             }
@@ -180,8 +209,8 @@ export const useAuthStore = defineStore('auth', () => {
 
     const getProfile = async () => {
         try {
-            const response = await api.get('/auth/profile');
-            user.value = response.data?.user;
+            const response = await api.get('/auth/me');
+            user.value = response.data?.data || response.data?.user || null;
             joinSocketRooms();
             return user.value;
         } catch (error) {
@@ -192,8 +221,11 @@ export const useAuthStore = defineStore('auth', () => {
 
     const updateProfile = async (payload) => {
         try {
-            const res = await api.put('auth/profile', payload);
-            toastStore.showToast(res?.data?.message, 'success')
+            const res = await api.put('/users/profile', payload);
+            if (res?.data?.data) {
+                user.value = { ...(user.value || {}), ...res.data.data };
+            }
+            toastStore.showToast(res?.data?.message || 'Profile updated successfully', 'success')
             return true;
         } catch (error) {
             handleApiError(error, toastStore);
@@ -297,6 +329,7 @@ export const useAuthStore = defineStore('auth', () => {
         isStudent,
         fullName,
         login,
+        register,
         loginWithTelegram,
         verifyOtp,
         resendOtp,

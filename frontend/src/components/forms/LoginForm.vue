@@ -1,10 +1,33 @@
 <template>
     <form @submit.prevent="onSubmit" id="login-form" novalidate>
         <div class="mb-3">
-            <BaseInput required type="email" label="Email" v-model="email" :error="errors.email" placeholder="Enter your email" />
+            <BaseInput
+                id="login-email"
+                name="email"
+                required
+                type="email"
+                autocomplete="username"
+                spellcheck="false"
+                enterkeyhint="next"
+                label="Email"
+                v-model="email"
+                :error="errors.email"
+                placeholder="you@example.com"
+            />
         </div>
         <div>
-            <BaseInput required type="password" label="Password" v-model="password" :error="errors.password" placeholder="Enter your password" />
+            <BaseInput
+                id="login-password"
+                name="password"
+                required
+                type="password"
+                autocomplete="current-password"
+                enterkeyhint="done"
+                label="Password"
+                v-model="password"
+                :error="errors.password"
+                placeholder="Enter your password"
+            />
         </div>
     </form>
 </template>

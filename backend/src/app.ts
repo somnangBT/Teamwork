@@ -2,18 +2,26 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import routes from './routes';
 import { errorHandler } from './middlewares/error.middleware';
+import { corsOriginHandler } from './config/cors';
+import { UPLOADS_ROOT } from './controllers/UploadController';
 
 const app: Application = express();
+
+// Trust reverse proxy headers (Cloudflare Tunnel / Vite proxy)
+app.set('trust proxy', 1);
 
 // Middlewares
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || '*',
+    origin: corsOriginHandler,
     credentials: true,
   })
 );
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+
+// Serve uploaded images statically
+app.use('/uploads', express.static(UPLOADS_ROOT));
 
 // Root welcome route
 app.get('/', (req: Request, res: Response) => {

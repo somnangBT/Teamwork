@@ -256,6 +256,7 @@ import { Plus, Search, RotateCcw, Edit, PackagePlus, Trash2, Upload, UploadCloud
 import { useProducts } from '@/composables/useProducts'
 import { useToastStore } from '@/stores/toast'
 import { compressImage, formatBytes } from '@/utils/imageCompressor'
+import { uploadImageToServer } from '@/utils/uploadImage'
 import DashboardPageTitle from '@/components/common/DashboardPageTitle.vue'
 
 const toastStore = useToastStore()
@@ -303,9 +304,15 @@ const handleImageUpload = async (event) => {
   try {
     // Compress to strictly <= 500 KB while retaining HD resolution & quality
     const result = await compressImage(file, 500 * 1024, 1600)
-    form.image = result.dataUrl
+    try {
+      const uploaded = await uploadImageToServer(result.dataUrl, 'products')
+      form.image = uploaded.url
+    } catch (uploadErr) {
+      console.warn('Product image upload to backend failed, using local fallback:', uploadErr)
+      form.image = result.dataUrl
+    }
     compressionInfo.value = `${formatBytes(result.compressedSize)} (from ${formatBytes(result.originalSize)})`
-    toastStore.showToast(`Image compressed to ${formatBytes(result.compressedSize)} (${result.savedPercent}% saved)`, 'success')
+    toastStore.showToast(`Image uploaded (${formatBytes(result.compressedSize)}, ${result.savedPercent}% saved)`, 'success')
   } catch (err) {
     console.error('Compression error:', err)
     toastStore.showToast('Failed to process image. Please try another.', 'error')

@@ -21,20 +21,42 @@ export const seedDatabase = async () => {
     roleMap[name] = role;
   }
 
-  // 2. Seed Admin User
-  const adminEmail = 'admin@salon.com';
-  let admin = await userRepo.findOne({ where: { email: adminEmail } });
-  if (!admin) {
-    const password = await bcrypt.hash('admin123', 10);
-    admin = userRepo.create({
-      name: 'Salon Administrator',
-      email: adminEmail,
+  // 2. Seed Admin & Demo Customer Users
+  const defaultAdmins = [
+    { name: 'Salon Administrator', email: 'admin@salon.com', rawPassword: 'admin123' },
+    { name: 'Tiki Salon Admin', email: 'admin@tikisalon.com', rawPassword: 'password123' },
+  ];
+
+  for (const a of defaultAdmins) {
+    let admin = await userRepo.findOne({ where: { email: a.email } });
+    if (!admin) {
+      const password = await bcrypt.hash(a.rawPassword, 10);
+      admin = userRepo.create({
+        name: a.name,
+        email: a.email,
+        password,
+        phone: '+855 12 345 678',
+        roleId: roleMap[RoleType.ADMIN].id,
+        role: roleMap[RoleType.ADMIN],
+      });
+      await userRepo.save(admin);
+    }
+  }
+
+  const demoCustomerEmail = 'alisa.gitten2910@gmail.com';
+  let demoCustomer = await userRepo.findOne({ where: { email: demoCustomerEmail } });
+  if (!demoCustomer) {
+    const password = await bcrypt.hash('password123', 10);
+    demoCustomer = userRepo.create({
+      name: 'Alisa Gitten',
+      email: demoCustomerEmail,
       password,
-      phone: '+855 12 345 678',
-      roleId: roleMap[RoleType.ADMIN].id,
-      role: roleMap[RoleType.ADMIN],
+      phone: '+4 079 355 05 86',
+      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+      roleId: roleMap[RoleType.CUSTOMER].id,
+      role: roleMap[RoleType.CUSTOMER],
     });
-    await userRepo.save(admin);
+    await userRepo.save(demoCustomer);
   }
 
   // 3. Seed Specialists

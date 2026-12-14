@@ -3,7 +3,7 @@ import axios from "axios";
 import Cookies from "js-cookie"; // For client-side access token management
 import { setupMockApi } from "./mock";
 
-const baseURL = import.meta.env.VITE_API_BASE_URL;
+const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
 
 const api = axios.create({
     baseURL,
@@ -84,6 +84,8 @@ function handleRefreshFailure() {
 
 const SKIP_PATHS = [
     '/auth/login',
+    '/auth/register',
+    '/auth/telegram-login',
     '/auth/verify-otp',
     '/auth/refresh-token',
     '/auth/change-default-password',

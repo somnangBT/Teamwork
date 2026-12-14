@@ -554,7 +554,7 @@
 
         <div class="d-flex justify-content-end gap-2">
           <BaseButton type="button" variant="outline-secondary" @click="isEditAccountModalOpen = false">Cancel</BaseButton>
-          <BaseButton type="submit" variant="primary">Save Changes</BaseButton>
+          <BaseButton type="submit" variant="primary" :is-loading="isSavingAccount" :disabled="isCompressingAvatar">Save Changes</BaseButton>
         </div>
       </form>
     </BaseModal>
@@ -622,24 +622,28 @@ import BaseInput from '../../../components/base/BaseInput.vue'
 import BaseBadge from '../../../components/base/BaseBadge.vue'
 import ImageCropperModal from '../../../components/common/ImageCropperModal.vue'
 import { compressImage, formatBytes } from '@/utils/imageCompressor'
+import { uploadImageToServer } from '@/utils/uploadImage'
 import { useProfile } from '../../../composables/useProfile'
 import { useAdmin } from '../../../composables/useAdmin'
 import { useBooking } from '../../../composables/useBooking'
 import { useCart } from '../../../composables/useCart'
 import { useI18n } from '../../../composables/useI18n'
+import { useAuthStore } from '../../../stores/auth'
 import { useToastStore } from '../../../stores/toast'
 
 const router = useRouter()
+const authStore = useAuthStore()
 const toastStore = useToastStore()
 const { t } = useI18n()
 const { orders } = useAdmin()
-const { bookings, cancelBooking } = useBooking()
+const { bookings, cancelBooking, fetchBookingsFromBackend } = useBooking()
 const { applyPromo } = useCart()
 
 const {
   account,
   addresses,
   vouchers,
+  fetchAccountFromBackend,
   updateAccount,
   addAddress,
   deleteAddress,
@@ -661,6 +665,7 @@ const isEditAccountModalOpen = ref(false)
 const editAccountForm = ref({ ...account.value })
 const avatarFileInput = ref(null)
 const isCompressingAvatar = ref(false)
+const isSavingAccount = ref(false)
 
 // Cropper State
 const isCropperModalOpen = ref(false)
@@ -696,24 +701,46 @@ const handleCropComplete = async (croppedDataUrl) => {
   isCompressingAvatar.value = true
 
   try {
-    const res = await fetch(croppedDataUrl)
-    const blob = await res.blob()
-    const result = await compressImage(blob, 500 * 1024, 800)
-    editAccountForm.value.avatar = result.dataUrl
-    toastStore.showToast(`បានកាត់តម្រឹមរូបភាពជោគជ័យ! (${formatBytes(result.compressedSize)})`, 'success')
-  } catch (err) {
-    console.error('Avatar crop/compress error:', err)
-    editAccountForm.value.avatar = croppedDataUrl
-    toastStore.showToast('បានកាត់តម្រឹមរូបភាពរួចរាល់!', 'success')
+    let dataUrlToUpload = croppedDataUrl
+    let sizeLabel = ''
+
+    try {
+      const res = await fetch(croppedDataUrl)
+      const blob = await res.blob()
+      const result = await compressImage(blob, 500 * 1024, 800)
+      dataUrlToUpload = result.dataUrl
+      sizeLabel = ` (${formatBytes(result.compressedSize)})`
+    } catch (compressErr) {
+      console.warn('Avatar compress fallback:', compressErr)
+    }
+
+    try {
+      const uploaded = await uploadImageToServer(dataUrlToUpload, 'avatars')
+      editAccountForm.value.avatar = uploaded.url
+      toastStore.showToast(`បានផ្ទុកឡើងរូបភាពជោគជ័យ!${sizeLabel}`, 'success')
+    } catch (uploadErr) {
+      console.error('Avatar upload error:', uploadErr)
+      editAccountForm.value.avatar = dataUrlToUpload
+      toastStore.showToast('បានកាត់តម្រឹមរូបភាពរួចរាល់ (រក្សាទុកក្នុងម៉ាស៊ីន)', 'warning')
+    }
   } finally {
     isCompressingAvatar.value = false
   }
 }
 
-const saveAccountDetails = () => {
-  updateAccount(editAccountForm.value)
-  isEditAccountModalOpen.value = false
-  toastStore.showToast('Profile updated!', 'success')
+const saveAccountDetails = async () => {
+  if (isSavingAccount.value || isCompressingAvatar.value) return
+  isSavingAccount.value = true
+  try {
+    await updateAccount(editAccountForm.value)
+    isEditAccountModalOpen.value = false
+    toastStore.showToast('Profile updated!', 'success')
+  } catch (err) {
+    console.error('Save profile error:', err)
+    toastStore.showToast('Failed to update profile.', 'error')
+  } finally {
+    isSavingAccount.value = false
+  }
 }
 
 // Address Modal
@@ -765,14 +792,20 @@ const openSupportTab = () => {
 
 // Logout
 const showLogoutModal = ref(false)
-const confirmLogout = () => {
+const confirmLogout = async () => {
   showLogoutModal.value = false
+  await authStore.logout()
   toastStore.showToast('Signed out.', 'info')
   router.push('/login')
 }
 
-onMounted(() => {
+onMounted(async () => {
   window.scrollTo(0, 0)
+  await Promise.all([
+    fetchAccountFromBackend(),
+    fetchBookingsFromBackend()
+  ])
+  editAccountForm.value = { ...account.value }
 })
 </script>
 
