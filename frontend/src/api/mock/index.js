@@ -12,6 +12,8 @@ export function setupMockApi(apiInstance) {
 
   // Pass all real Express backend routes through to the live server first
   mock.onPost(/\/auth\/(login|register|telegram-login|logout)$/).passThrough();
+  mock.onPost(/\/auth\/telegram\/session$/).passThrough();
+  mock.onGet(/\/auth\/telegram\/session\/[^/]+$/).passThrough();
   mock.onDelete(/\/auth\/logout$/).passThrough();
   mock.onGet(/\/auth\/me$/).passThrough();
   mock.onAny(/\/users(\/.*)?$/).passThrough();

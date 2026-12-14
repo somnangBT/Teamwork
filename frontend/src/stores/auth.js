@@ -285,6 +285,7 @@ export const useAuthStore = defineStore('auth', () => {
     const clearAuth = () => {
         accessToken.value = null;
         user.value = null;
+        Cookies.remove('accessToken', { path: '/' });
         Cookies.remove('accessToken');
         localStorage.removeItem('otpSessionToken');
         localStorage.removeItem('changePasswordToken');

@@ -9,6 +9,8 @@ const authController = new AuthController();
 router.post('/register', (req, res) => authController.register(req, res));
 router.post('/login', (req, res) => authController.login(req, res));
 router.post('/telegram-login', (req, res) => authController.telegramLogin(req, res));
+router.post('/telegram/session', (req, res) => authController.createTelegramSession(req, res));
+router.get('/telegram/session/:sessionId', (req, res) => authController.checkTelegramSession(req, res));
 
 // Protected routes
 router.get('/me', authenticateToken, (req, res) => authController.getMe(req, res));

@@ -5,6 +5,7 @@ import app from './app';
 import { AppDataSource } from './config/data-source';
 import { seedDatabase } from './config/seeder';
 import { initSocket } from './config/socket';
+import { TelegramBotService } from './services/TelegramBotService';
 
 dotenv.config();
 
@@ -27,6 +28,7 @@ const startServer = async () => {
       console.log(`🚀 Salon Backend running at: http://localhost:${PORT}`);
       console.log(`📡 API Health Endpoint: http://localhost:${PORT}/api/health`);
       console.log(`🔌 Socket.IO Server active on port ${PORT}`);
+      TelegramBotService.startPolling();
     });
   } catch (error) {
     console.error('❌ Database connection or server initialization failed:', error);

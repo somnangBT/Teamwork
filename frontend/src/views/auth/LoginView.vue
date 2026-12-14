@@ -57,8 +57,13 @@
                 fill="currentColor"
               />
             </svg>
-            <span>{{ isTelegramLoading ? 'Connecting Telegram...' : 'Login with Telegram' }}</span>
+            <span>{{ isTelegramLoading ? 'Waiting for Telegram...' : 'Login with Telegram' }}</span>
           </button>
+
+          <div v-if="isWaitingTelegram" class="tg-wait-hint">
+            <span>Press <strong>START</strong> in Telegram (@{{ botUsername }}) to confirm.</span>
+            <button type="button" class="tg-cancel-link" @click="cancelTelegramPolling">Cancel</button>
+          </div>
         </div>
 
         <!-- Centered Footer Links -->
@@ -106,12 +111,15 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ArrowRight } from '@lucide/vue'
 import LoginForm from '@/components/forms/LoginForm.vue'
+import api from '@/api/api'
 import { useAuthStore } from '@/stores/auth'
 import { useProfile } from '@/composables/useProfile'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const toastStore = useToastStore()
 const { setAccountFromBackend } = useProfile()
 
 const currentYear = new Date().getFullYear()
@@ -122,6 +130,8 @@ const demoTarget = ref('customer')
 const botUsername = import.meta.env.VITE_TELEGRAM_BOT_USERNAME || 'salonauthbot'
 const telegramWidgetContainer = ref(null)
 const isTelegramLoading = ref(false)
+const isWaitingTelegram = ref(false)
+let telegramPollTimer = null
 
 // Telegram Login Widget only works on public HTTPS domains configured in @BotFather (/setdomain)
 const isLocalhost =
@@ -204,8 +214,68 @@ const handleTelegramUser = async (tgUser) => {
   }
 }
 
-const handleDirectTelegramAuth = () => {
-  window.open(`https://t.me/${botUsername}?start=auth_login`, '_blank')
+const stopTelegramPolling = () => {
+  if (telegramPollTimer) {
+    clearInterval(telegramPollTimer)
+    telegramPollTimer = null
+  }
+  isWaitingTelegram.value = false
+  isTelegramLoading.value = false
+}
+
+const cancelTelegramPolling = () => {
+  stopTelegramPolling()
+}
+
+const handleDirectTelegramAuth = async () => {
+  stopTelegramPolling()
+  isTelegramLoading.value = true
+
+  try {
+    const res = await api.post('/auth/telegram/session')
+    const session = res?.data?.data
+    if (!session?.sessionId || !session?.deepLink) {
+      throw new Error('Could not initialize Telegram login session')
+    }
+
+    isWaitingTelegram.value = true
+    window.open(session.deepLink, '_blank', 'noopener,noreferrer')
+
+    telegramPollTimer = setInterval(async () => {
+      try {
+        const pollRes = await api.get(`/auth/telegram/session/${session.sessionId}`)
+        const statusData = pollRes?.data?.data
+
+        if (statusData?.status === 'APPROVED' && statusData?.token) {
+          stopTelegramPolling()
+          authStore.setTokens({ access: statusData.token })
+          if (statusData.user) {
+            authStore.user = statusData.user
+            setAccountFromBackend(statusData.user)
+          }
+          toastStore.showToast('Logged in with Telegram successfully!', 'success')
+
+          const roleName = statusData.user?.role?.name || statusData.user?.role || ''
+          if (route.query.redirect) {
+            router.push(String(route.query.redirect))
+          } else if (roleName === 'ADMIN') {
+            router.push('/admin/dashboard')
+          } else {
+            router.push('/profile')
+          }
+        } else if (statusData?.status === 'EXPIRED') {
+          stopTelegramPolling()
+          toastStore.showToast('Telegram login session expired. Please try again.', 'warning')
+        }
+      } catch {
+        // Keep polling on transient network errors
+      }
+    }, 2000)
+  } catch (err) {
+    console.error('Telegram session init failed:', err)
+    stopTelegramPolling()
+    toastStore.showToast('Could not connect to backend for Telegram login.', 'danger')
+  }
 }
 
 const quickTelegramDemo = () => {
@@ -239,6 +309,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  stopTelegramPolling()
   if (window.onTelegramAuth) {
     delete window.onTelegramAuth
   }
@@ -423,6 +494,34 @@ onUnmounted(() => {
 
 .tg-icon {
   color: #229ed9;
+}
+
+.tg-wait-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(34, 158, 217, 0.1);
+  border: 1px solid rgba(34, 158, 217, 0.25);
+  font-size: 0.75rem;
+  color: #0c4a6e;
+}
+
+.tg-cancel-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.74rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tg-cancel-link:hover {
+  text-decoration: underline;
 }
 
 /* Minimal OR Divider */

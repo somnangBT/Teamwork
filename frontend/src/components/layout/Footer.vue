@@ -52,7 +52,7 @@
           <h6 class="fw-bold mb-3 footer-heading">{{ t('footer.customerCare') }}</h6>
           <ul class="list-unstyled d-flex flex-column gap-2 small">
             <li><router-link to="/profile#account" class="footer-link">{{ t('profile.account') }}</router-link></li>
-            <li><router-link to="/profile#pets" class="footer-link">{{ t('profile.pets') }}</router-link></li>
+            <li><router-link to="/booking" class="footer-link">{{ t('profile.myAppointments') }}</router-link></li>
             <li><router-link to="/profile#orders" class="footer-link">{{ t('profile.orders') }}</router-link></li>
             <li><router-link to="/profile#vouchers" class="footer-link">{{ t('profile.vouchers') }}</router-link></li>
             <li><router-link to="/profile#support" class="footer-link">{{ t('profile.support') }}</router-link></li>

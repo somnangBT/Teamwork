@@ -555,6 +555,7 @@ const finishPlacingOrder = (paymentStatus = 'Paid', transactionRef = '') => {
   deductStock(cartItems.value)
 
   const newOrder = addOrder({
+    customerId: account.value.id || null,
     customerName: checkoutForm.customerName,
     customerEmail: account.value.email || 'guest@example.com',
     customerPhone: checkoutForm.customerPhone,

@@ -122,19 +122,21 @@ export class AuthService {
     first_name?: string;
     last_name?: string;
     username?: string;
+    phone?: string;
     photo_url?: string;
     auth_date?: number;
     hash?: string;
+    trustedBotAuth?: boolean;
   }): Promise<{ user: User; token: string }> {
     const botToken = process.env.TELEGRAM_BOT_TOKEN || '9297918091:AAGhbzIE3PvRu3NHB-6aDhe4xD_uMtWyVCE';
 
-    // Verify Telegram HMAC signature
+    // Verify Telegram HMAC signature (unless already verified directly via Bot API)
     if (data.hash) {
       const isValid = this.verifyTelegramAuth(data, botToken);
       if (!isValid) {
         throw new Error('Invalid Telegram authentication signature');
       }
-    } else if (process.env.NODE_ENV === 'production') {
+    } else if (!data.trustedBotAuth && process.env.NODE_ENV === 'production') {
       throw new Error('Telegram authentication hash is required');
     }
 
@@ -159,6 +161,7 @@ export class AuthService {
       const newUser = this.userRepository.create({
         name: fullName,
         email: emailCandidate,
+        phone: data.phone,
         telegramId: tgIdStr,
         telegramUsername: data.username,
         avatar: data.photo_url,
@@ -178,7 +181,14 @@ export class AuthService {
         user.telegramUsername = data.username;
         changed = true;
       }
-      if (data.photo_url && !user.avatar) {
+      if (data.phone && user.phone !== data.phone) {
+        user.phone = data.phone;
+        changed = true;
+      }
+      if (
+        data.photo_url &&
+        (!user.avatar || user.avatar.includes('api.telegram.org/file/bot'))
+      ) {
         user.avatar = data.photo_url;
         changed = true;
       }

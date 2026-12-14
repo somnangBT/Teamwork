@@ -83,7 +83,7 @@
               />
             </span>
             <User v-else :size="17" />
-            <span class="appointments-badge-count" v-if="activeBookingsCount > 0">{{ activeBookingsCount }}</span>
+            <span class="appointments-badge-count" v-if="authStore.isAuthenticated && activeBookingsCount > 0">{{ activeBookingsCount }}</span>
           </button>
 
           <!-- Profile Dropdown Card -->
@@ -91,8 +91,9 @@
             v-if="isProfileDropdownOpen"
             class="profile-dropdown-menu position-absolute end-0 mt-2 rounded-4 p-2 z-1060 animate-scale-down"
           >
-            <!-- 1. Profile Header -->
+            <!-- 1. Profile Header (Authenticated vs Guest) -->
             <router-link
+              v-if="authStore.isAuthenticated"
               to="/profile"
               class="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none user-header-hover mb-1"
               @click="isProfileDropdownOpen = false"
@@ -119,6 +120,23 @@
                   <span class="badge bg-orange-soft text-orange fw-bold" style="font-size: 0.65rem;">{{ account.tier || 'VIP' }}</span>
                 </div>
                 <span class="text-muted small text-truncate d-block" style="font-size: 0.76rem;">{{ t('nav.profile') }}</span>
+              </div>
+            </router-link>
+
+            <router-link
+              v-else
+              to="/login"
+              class="d-flex align-items-center gap-3 p-2 rounded-3 text-decoration-none user-header-hover mb-1"
+              @click="isProfileDropdownOpen = false"
+            >
+              <span
+                class="dropdown-header-avatar rounded-circle border d-flex align-items-center justify-content-center bg-orange-soft text-orange flex-shrink-0"
+              >
+                <User :size="18" />
+              </span>
+              <div class="overflow-hidden">
+                <strong class="dropdown-user-name fs-6 text-truncate d-block">Guest</strong>
+                <span class="text-muted small text-truncate d-block" style="font-size: 0.76rem;">{{ t('nav.signIn') }}</span>
               </div>
             </router-link>
 
@@ -207,6 +225,7 @@
             </router-link>
 
             <router-link
+              v-if="authStore.isAuthenticated"
               to="/admin/dashboard"
               class="profile-menu-item d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none small"
               @click="isProfileDropdownOpen = false"
@@ -218,19 +237,21 @@
               <span class="badge bg-orange text-white rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">Pro</span>
             </router-link>
 
+            <hr class="my-1 opacity-10" />
+
+            <!-- 5. Sign In (when logged out) or Log out (when logged in) -->
             <router-link
+              v-if="!authStore.isAuthenticated"
               to="/login"
               class="profile-menu-item d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none small"
               @click="isProfileDropdownOpen = false"
             >
-              <LogIn :size="15" class="text-muted" />
-              <span class="fw-medium">{{ t('nav.signIn') }}</span>
+              <LogIn :size="15" class="text-orange" />
+              <span class="fw-semibold">{{ t('nav.signIn') }}</span>
             </router-link>
 
-            <hr class="my-1 opacity-10" />
-
-            <!-- 5. Log out -->
             <button
+              v-else
               type="button"
               class="profile-menu-item logout-btn d-flex align-items-center gap-2 p-2 rounded-3 text-danger small w-100 border-0 bg-transparent"
               @click="openLogoutConfirm"
@@ -348,6 +369,7 @@
             <span>{{ t('nav.adminPortal') }}</span>
           </router-link>
           <router-link
+            v-if="!authStore.isAuthenticated"
             to="/login"
             class="btn-tnak-primary text-center text-decoration-none d-flex align-items-center justify-content-center gap-2"
             @click="closeMobileDrawer"
@@ -355,6 +377,16 @@
             <LogIn :size="16" />
             <span>{{ t('nav.signIn') }}</span>
           </router-link>
+
+          <button
+            v-else
+            type="button"
+            class="btn btn-outline-danger rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 w-100"
+            @click="() => { closeMobileDrawer(); openLogoutConfirm(); }"
+          >
+            <LogOut :size="16" />
+            <span>{{ t('nav.logout') }}</span>
+          </button>
         </div>
       </div>
     </dialog>
@@ -402,7 +434,9 @@ const toastStore = useToastStore()
 const isProfileDropdownOpen = ref(false)
 const profileDropdownRef = ref(null)
 const avatarLoadError = ref(false)
-const hasAvatarImage = computed(() => Boolean(account.value?.avatar && !avatarLoadError.value))
+const hasAvatarImage = computed(() =>
+  Boolean(authStore.isAuthenticated && account.value?.avatar && !avatarLoadError.value)
+)
 
 watch(
   () => account.value?.avatar,

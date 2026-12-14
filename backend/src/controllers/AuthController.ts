@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { AuthService } from '../services/AuthService';
+import { TelegramBotService } from '../services/TelegramBotService';
 import { AuthRequest } from '../middlewares/auth.middleware';
 
 const authService = new AuthService();
@@ -86,6 +87,42 @@ export class AuthController {
       res.status(401).json({
         success: false,
         message: error.message || 'Telegram authentication failed',
+      });
+    }
+  }
+
+  async createTelegramSession(_req: Request, res: Response): Promise<void> {
+    try {
+      const session = TelegramBotService.createLoginSession();
+      res.status(200).json({
+        success: true,
+        data: session,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Failed to create Telegram login session',
+      });
+    }
+  }
+
+  async checkTelegramSession(req: Request, res: Response): Promise<void> {
+    try {
+      const { sessionId } = req.params;
+      if (!sessionId) {
+        res.status(400).json({ success: false, message: 'sessionId is required' });
+        return;
+      }
+
+      const result = TelegramBotService.getLoginSession(sessionId);
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Failed to check Telegram login session',
       });
     }
   }

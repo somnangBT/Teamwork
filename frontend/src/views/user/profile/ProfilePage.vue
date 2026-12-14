@@ -1,307 +1,193 @@
 <template>
-  <div class="profile-layout-container position-relative">
-    <div class="bg-decorative-blob blob-bottom-right pointer-events-none" aria-hidden="true"></div>
-
-    <div class="app-container position-relative z-1 pt-3 pb-5">
-      <!-- Breadcrumb & Top Bar -->
-      <div class="profile-header-group mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <nav class="breadcrumb-nav" aria-label="breadcrumb">
-          <router-link to="/" class="breadcrumb-link d-inline-flex align-items-center gap-1 text-decoration-none">
-            <span class="text-muted">‹ {{ t('nav.home') }}</span>
-            <span class="text-muted opacity-50">/</span>
-            <span class="heading-text fw-semibold">{{ t('profile.title') }}</span>
-          </router-link>
-        </nav>
-
-        <div class="d-flex align-items-center gap-2">
-          <router-link to="/booking" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-semibold text-decoration-none d-inline-flex align-items-center gap-1.5 shadow-sm">
-            <Sparkles :size="14" />
-            <span>+ {{ t('nav.bookNow') }}</span>
-          </router-link>
-          <button
-            type="button"
-            class="btn btn-outline-danger btn-sm rounded-pill d-inline-flex align-items-center gap-1.5 px-3 py-1.5"
-            @click="showLogoutModal = true"
-          >
-            <LogOut :size="14" />
-            <span class="d-none d-sm-inline">{{ t('profile.logout') }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- MAIN 2-COLUMN DASHBOARD (100% User-Focused) -->
-      <div class="row g-4 align-items-start">
-        <!-- ========================================== -->
-        <!-- LEFT COLUMN: User Identity + Saved Info (4/12) -->
-        <!-- ========================================== -->
-        <div class="col-12 col-lg-4 col-xl-4 d-flex flex-column gap-4">
-          <!-- 1. IDENTITY CARD -->
-          <div class="profile-ref-card rounded-4 p-4 border text-center shadow-sm">
-            <!-- Avatar Frame (Large & Square / Cornered "ធំបែបជ្រុង") -->
-            <div class="ref-avatar-box mx-auto mb-3 overflow-hidden position-relative cursor-pointer" @click="openEditAccountModal" title="ចុចដើម្បីកែប្រែ ឬកាត់តម្រឹមរូប">
+  <div class="profile-layout-container">
+    <div class="app-container pb-5">
+      <!-- ========================================== -->
+      <!-- 1. UNIFIED COMPACT PROFILE HERO + STATS    -->
+      <!-- ========================================== -->
+      <div class="profile-hero-card rounded-4 border mb-4">
+        <div class="profile-hero-top">
+          <!-- Left: Avatar + Identity -->
+          <div class="hero-left">
+            <div
+              class="hero-avatar-frame position-relative cursor-pointer flex-shrink-0 overflow-hidden"
+              @click="openEditAccountModal"
+              title="ចុចដើម្បីកែប្រែ ឬកាត់តម្រឹមរូប"
+            >
               <img
                 :src="account.avatar"
                 :alt="account.name"
                 class="w-100 h-100 object-fit-cover d-block"
               />
-              <span class="ref-online-status position-absolute bottom-0 end-0 m-2.5 rounded-circle border border-white" aria-hidden="true"></span>
-              <div class="avatar-hover-overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white bg-dark bg-opacity-40 opacity-0 transition-opacity">
-                <Camera :size="26" class="mb-1" />
-                <span style="font-size: 0.75rem; font-weight: 600;">ប្តូររូប / Crop</span>
+              <div class="avatar-hover-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center text-white bg-dark bg-opacity-50 opacity-0">
+                <Camera :size="20" />
               </div>
+              <span class="hero-camera-badge" aria-hidden="true">
+                <Camera :size="11" />
+              </span>
             </div>
 
-            <!-- Name & Customer VIP Status (Same Row, #TK-89210 Removed) -->
-            <div class="d-flex align-items-center justify-content-center gap-2 mb-3 flex-wrap">
-              <h2 class="ref-user-name fw-bold mb-0 fs-5 heading-text">{{ account.name }}</h2>
-              <div class="d-inline-flex align-items-center gap-1 px-2.5 py-0.5 rounded-pill bg-warning-subtle text-warning-emphasis small fw-bold flex-shrink-0" style="font-size: 0.74rem;">
-                <Star :size="12" fill="currentColor" />
-                <span>{{ t('profile.role') }}</span>
-              </div>
-            </div>
-
-            <!-- Contact Information: Phone, Email & Address (All in matching row style) -->
-            <div class="d-flex flex-column gap-2 text-start small mb-4">
-              <!-- Phone row (styled like email) -->
-              <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 bg-surface-subtle border">
-                <span class="text-muted d-inline-flex align-items-center gap-1.5 flex-shrink-0">
-                  <Phone :size="14" class="text-primary" />
-                  <span>{{ t('profile.phone') }}</span>
-                </span>
-                <strong class="heading-text font-monospace small">{{ account.phone || '+4 079 355 05 86' }}</strong>
-              </div>
-
-              <!-- Email row -->
-              <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 bg-surface-subtle border">
-                <span class="text-muted d-inline-flex align-items-center gap-1.5 flex-shrink-0">
-                  <Mail :size="14" class="text-primary" />
-                  <span>{{ t('profile.email') }}</span>
-                </span>
-                <strong class="heading-text text-truncate small" :title="account.email">{{ account.email }}</strong>
-              </div>
-
-              <!-- Address row -->
-              <div class="d-flex align-items-start justify-content-between gap-2 p-2 rounded-3 bg-surface-subtle border">
-                <span class="text-muted d-inline-flex align-items-center gap-1.5 flex-shrink-0">
-                  <MapPin :size="14" class="text-primary" />
-                  <span>{{ t('profile.address') }}</span>
-                </span>
-                <span class="heading-text text-end small" style="line-height: 1.35; max-width: 170px;">
-                  {{ primaryAddress ? `${primaryAddress.street}, ${primaryAddress.city}` : '42 Orchid Blossom Ave, Phnom Penh' }}
+            <div class="hero-identity min-w-0">
+              <div class="hero-name-row">
+                <h1 class="hero-user-name heading-text mb-0">{{ account.name }}</h1>
+                <span class="vip-pill">
+                  <Star :size="11" fill="currentColor" />
+                  <span>{{ t('profile.role') }}</span>
                 </span>
               </div>
-            </div>
 
-            <!-- Action Buttons: Message + Edit Profile -->
-            <div class="d-flex align-items-center gap-2">
-              <button
-                type="button"
-                class="btn-ref-icon-circle rounded-circle border d-flex align-items-center justify-content-center flex-shrink-0"
-                :title="t('profile.support')"
-                @click="openSupportTab"
-              >
-                <MessageCircle :size="16" />
-              </button>
-
-              <button
-                type="button"
-                class="btn-ref-primary-action flex-grow-1 rounded-pill py-2 px-3 fw-semibold small d-inline-flex align-items-center justify-content-center gap-2 text-white border-0 shadow-sm"
-                @click="openEditAccountModal"
-              >
-                <Edit :size="14" />
-                <span>{{ t('profile.editProfile') }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 2. SAVED ADDRESSES CARD -->
-          <div class="profile-ref-card rounded-4 p-4 border shadow-sm">
-            <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-              <div class="d-flex align-items-center gap-2">
-                <MapPin :size="16" class="text-primary" />
-                <h3 class="fw-bold fs-6 m-0 heading-text">{{ t('profile.addresses') }}</h3>
-              </div>
-              <button
-                type="button"
-                class="btn btn-sm btn-link text-primary p-0 small fw-bold text-decoration-none"
-                @click="openAddAddressModal"
-              >
-                + {{ t('profile.addAddress') }}
-              </button>
-            </div>
-
-            <div class="d-flex flex-column gap-3">
-              <div
-                v-for="addr in addresses"
-                :key="addr.id"
-                class="p-3 rounded-3 border bg-surface-subtle d-flex align-items-start justify-content-between gap-3"
-              >
-                <div class="min-w-0">
-                  <div class="d-flex align-items-center gap-2 mb-1">
-                    <strong class="heading-text small">{{ addr.label || 'Home' }}</strong>
-                    <span v-if="addr.isDefault" class="badge bg-primary-subtle text-primary rounded-pill px-2 py-0.5" style="font-size: 0.68rem;">Default</span>
-                  </div>
-                  <div class="text-muted small text-truncate" style="font-size: 0.78rem;">{{ addr.street }}, {{ addr.city }}</div>
-                </div>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-link text-danger p-1 border-0 flex-shrink-0 opacity-75 hover-opacity-100"
-                  @click="deleteAddress(addr.id)"
-                  title="Remove Address"
-                >
-                  <Trash2 :size="14" />
-                </button>
+              <div class="hero-meta-row">
+                <span v-if="account.phone" class="meta-chip">
+                  <Phone :size="13" class="text-salon" />
+                  <span class="font-monospace">{{ account.phone }}</span>
+                </span>
+                <span v-if="account.email" class="meta-chip">
+                  <Mail :size="13" class="text-salon" />
+                  <span>{{ account.email }}</span>
+                </span>
+                <span v-if="primaryAddress" class="meta-chip">
+                  <MapPin :size="13" class="text-salon" />
+                  <span>{{ primaryAddress.city }}</span>
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- 3. PAYMENT METHODS CARD -->
-          <div class="profile-ref-card rounded-4 p-4 border shadow-sm">
-            <div class="d-flex align-items-center justify-content-between mb-3 px-1">
-              <div class="d-flex align-items-center gap-2">
-                <CreditCard :size="16" class="text-primary" />
-                <h3 class="fw-bold fs-6 m-0 heading-text">{{ t('profile.billing') }}</h3>
-              </div>
-              <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1" style="font-size: 0.68rem;">Verified</span>
-            </div>
-
-            <div class="d-flex flex-column gap-3">
-              <div class="p-3 rounded-3 border bg-surface-subtle d-flex align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-2.5">
-                  <div class="rounded-2 p-1.5 bg-white border d-flex align-items-center justify-content-center text-primary flex-shrink-0" style="width: 36px; height: 28px;">
-                    <CreditCard :size="16" />
-                  </div>
-                  <div>
-                    <strong class="heading-text small d-block" style="line-height: 1.25;">Visa Card</strong>
-                    <span class="text-muted" style="font-size: 0.75rem;">•••• 4242 · Exp 09/28</span>
-                  </div>
-                </div>
-                <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1" style="font-size: 0.68rem;">Primary</span>
-              </div>
-
-              <div class="p-3 rounded-3 border bg-surface-subtle d-flex align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-2.5">
-                  <div class="rounded-2 p-1.5 bg-white border d-flex align-items-center justify-content-center text-success flex-shrink-0" style="width: 36px; height: 28px;">
-                    <CheckCircle2 :size="16" />
-                  </div>
-                  <div>
-                    <strong class="heading-text small d-block" style="line-height: 1.25;">ABA PayWay</strong>
-                    <span class="text-muted" style="font-size: 0.75rem;">Account Linked</span>
-                  </div>
-                </div>
-                <span class="text-muted small pe-1" style="font-size: 0.72rem;">Ready</span>
-              </div>
-            </div>
+          <!-- Right: Actions -->
+          <div class="hero-actions">
+            <button
+              type="button"
+              class="btn-salon-icon"
+              :title="t('profile.support')"
+              @click="openSupportTab"
+            >
+              <MessageCircle :size="16" />
+            </button>
+            <button
+              type="button"
+              class="btn-salon-primary"
+              @click="openEditAccountModal"
+            >
+              <Edit :size="14" />
+              <span>{{ t('profile.editProfile') }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn-salon-logout"
+              @click="showLogoutModal = true"
+            >
+              <LogOut :size="14" />
+              <span class="d-none d-sm-inline">{{ t('profile.logout') }}</span>
+            </button>
           </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- RIGHT COLUMN: User Dashboard (Width 8/12) -->
-        <!-- ========================================== -->
-        <div class="col-12 col-lg-8 col-xl-8">
-          <div class="profile-ref-card rounded-4 p-4 border shadow-sm">
-            <!-- 1. TOP 4 REAL USER STATS (Clean 4-col strip) -->
-            <div class="stats-user-grid mb-4 pb-4 border-bottom">
-              <!-- Stat 1: Loyalty Points -->
-              <div class="ref-stat-user-card">
-                <div class="ref-stat-user-icon text-primary">
-                  <Award :size="18" />
-                </div>
-                <div class="min-w-0">
-                  <div class="ref-stat-user-num heading-text">850</div>
-                  <div class="ref-stat-user-label">{{ t('profile.loyaltyPoints') }}</div>
-                </div>
-              </div>
-
-              <!-- Stat 2: Appointments -->
-              <div class="ref-stat-user-card">
-                <div class="ref-stat-user-icon text-info">
-                  <Calendar :size="18" />
-                </div>
-                <div class="min-w-0">
-                  <div class="ref-stat-user-num heading-text">{{ bookings.length }}</div>
-                  <div class="ref-stat-user-label">{{ t('profile.appointments') }}</div>
-                </div>
-              </div>
-
-              <!-- Stat 3: Orders -->
-              <div class="ref-stat-user-card">
-                <div class="ref-stat-user-icon text-secondary">
-                  <ShoppingBag :size="18" />
-                </div>
-                <div class="min-w-0">
-                  <div class="ref-stat-user-num heading-text">{{ customerOrders.length }}</div>
-                  <div class="ref-stat-user-label">{{ t('profile.ordersCount') }}</div>
-                </div>
-              </div>
-
-              <!-- Stat 4: Vouchers -->
-              <div class="ref-stat-user-card cursor-pointer" @click="showVoucherModal = true">
-                <div class="ref-stat-user-icon text-success">
-                  <Ticket :size="18" />
-                </div>
-                <div class="min-w-0">
-                  <div class="ref-stat-user-num text-primary">{{ vouchers.length }}</div>
-                  <div class="ref-stat-user-label">{{ t('profile.vouchersCount') }}</div>
-                </div>
-              </div>
+        <!-- Integrated 4-Column Stats Bar -->
+        <div class="hero-stats-bar">
+          <div class="hero-stat-item">
+            <div class="stat-icon icon-warm">
+              <Award :size="17" />
             </div>
+            <div>
+              <div class="stat-num heading-text">{{ loyaltyPoints }}</div>
+              <div class="stat-label">{{ t('profile.loyaltyPoints') }}</div>
+            </div>
+          </div>
 
-            <!-- 2. USER NAVIGATION TABS -->
-            <div class="tabs-navigation-strip d-flex align-items-center gap-1.5 mb-4 overflow-x-auto">
+          <button type="button" class="hero-stat-item hero-stat-btn" @click="activeTab = 'appointments'">
+            <div class="stat-icon icon-amber">
+              <Calendar :size="17" />
+            </div>
+            <div class="text-start">
+              <div class="stat-num heading-text">{{ bookings.length }}</div>
+              <div class="stat-label">{{ t('profile.appointments') }}</div>
+            </div>
+          </button>
+
+          <button type="button" class="hero-stat-item hero-stat-btn" @click="activeTab = 'orders'">
+            <div class="stat-icon icon-slate">
+              <ShoppingBag :size="17" />
+            </div>
+            <div class="text-start">
+              <div class="stat-num heading-text">{{ customerOrders.length }}</div>
+              <div class="stat-label">{{ t('profile.ordersCount') }}</div>
+            </div>
+          </button>
+
+          <button type="button" class="hero-stat-item hero-stat-btn" @click="activeTab = 'vouchers'">
+            <div class="stat-icon icon-emerald">
+              <Ticket :size="17" />
+            </div>
+            <div class="text-start">
+              <div class="stat-num text-salon">{{ vouchers.length }}</div>
+              <div class="stat-label">{{ t('profile.vouchersCount') }}</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 2. BALANCED 2-COLUMN WORKSPACE (8 / 4)     -->
+      <!-- ========================================== -->
+      <div class="row g-4 align-items-start">
+        <!-- LEFT MAIN COLUMN: Tabs & Activity (8/12) -->
+        <div class="col-12 col-lg-8">
+          <div class="profile-ref-card rounded-4 border">
+            <!-- Navigation Tabs -->
+            <div class="tabs-navigation-strip mb-4 overflow-x-auto">
               <button
                 type="button"
-                class="btn-tab-pill border-0 d-inline-flex align-items-center gap-2 text-nowrap"
+                class="btn-tab-pill border-0 text-nowrap"
                 :class="{ active: activeTab === 'appointments' }"
                 @click="activeTab = 'appointments'"
               >
                 <Calendar :size="15" />
                 <span>{{ t('profile.myAppointments') }}</span>
-                <span class="tab-count-badge ms-1" :class="activeTab === 'appointments' ? 'bg-white text-primary' : 'bg-secondary-subtle text-muted'">
+                <span class="tab-count-badge" :class="activeTab === 'appointments' ? 'badge-active' : 'badge-idle'">
                   {{ bookings.length }}
                 </span>
               </button>
 
               <button
                 type="button"
-                class="btn-tab-pill border-0 d-inline-flex align-items-center gap-2 text-nowrap"
+                class="btn-tab-pill border-0 text-nowrap"
                 :class="{ active: activeTab === 'orders' }"
                 @click="activeTab = 'orders'"
               >
                 <ShoppingBag :size="15" />
                 <span>{{ t('profile.orders') }}</span>
-                <span class="tab-count-badge ms-1" :class="activeTab === 'orders' ? 'bg-white text-primary' : 'bg-secondary-subtle text-muted'">
+                <span class="tab-count-badge" :class="activeTab === 'orders' ? 'badge-active' : 'badge-idle'">
                   {{ customerOrders.length }}
                 </span>
               </button>
 
               <button
                 type="button"
-                class="btn-tab-pill border-0 d-inline-flex align-items-center gap-2 text-nowrap"
+                class="btn-tab-pill border-0 text-nowrap"
                 :class="{ active: activeTab === 'vouchers' }"
                 @click="activeTab = 'vouchers'"
               >
                 <Ticket :size="15" />
                 <span>{{ t('profile.vouchers') }}</span>
-                <span class="tab-count-badge ms-1" :class="activeTab === 'vouchers' ? 'bg-white text-primary' : 'bg-secondary-subtle text-muted'">
+                <span class="tab-count-badge" :class="activeTab === 'vouchers' ? 'badge-active' : 'badge-idle'">
                   {{ vouchers.length }}
                 </span>
               </button>
             </div>
 
-            <!-- 3. TAB CONTENT -->
-            <!-- ========================= -->
             <!-- TAB 1: APPOINTMENTS -->
-            <!-- ========================= -->
             <div v-if="activeTab === 'appointments'" class="d-flex flex-column gap-3">
-              <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+              <div class="d-flex align-items-center justify-content-between pb-3 border-bottom">
                 <div>
-                  <h3 class="fw-bold fs-5 m-0 heading-text">{{ t('profile.myAppointments') }}</h3>
+                  <h2 class="fw-bold fs-5 m-0 heading-text">{{ t('profile.myAppointments') }}</h2>
                   <span class="text-muted small">{{ t('profile.myAppointmentsSub') }}</span>
                 </div>
-                <router-link to="/booking" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-semibold text-decoration-none d-inline-flex align-items-center gap-1 shadow-sm">
+                <router-link
+                  v-if="bookings.length > 0"
+                  to="/booking"
+                  class="btn-salon-primary btn-salon-sm text-decoration-none d-inline-flex align-items-center gap-1"
+                >
                   <Sparkles :size="13" />
-                  <span>+ {{ t('profile.bookSession') }}</span>
+                  <span>{{ t('profile.bookSession') }}</span>
                 </router-link>
               </div>
 
@@ -310,7 +196,7 @@
                 <div
                   v-for="b in bookings"
                   :key="b.id"
-                  class="user-appointment-card p-3 rounded-4 border bg-white d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 shadow-xs"
+                  class="user-appointment-card p-3 rounded-4 border bg-white d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3"
                 >
                   <div class="d-flex align-items-center gap-3 min-w-0">
                     <img
@@ -332,7 +218,7 @@
                       </h4>
                       <div class="text-muted small mt-0.5" style="font-size: 0.78rem;">
                         Specialist: <strong class="heading-text">{{ b.specialistName || 'Elena Rostova' }}</strong>
-                        <span v-if="b.price" class="ms-2 text-primary fw-semibold">${{ b.price }}</span>
+                        <span v-if="b.price || b.servicePrice" class="ms-2 text-salon fw-semibold">${{ b.price || b.servicePrice }}</span>
                       </div>
                     </div>
                   </div>
@@ -351,7 +237,7 @@
                     <router-link
                       v-else
                       to="/booking"
-                      class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 small fw-semibold text-decoration-none"
+                      class="btn-salon-outline btn-salon-sm text-decoration-none"
                     >
                       {{ t('profile.bookAgain') }}
                     </router-link>
@@ -360,39 +246,39 @@
               </div>
 
               <!-- Empty State -->
-              <div v-else class="text-center py-5 rounded-4 border bg-surface-subtle">
-                <Calendar :size="36" class="text-muted opacity-40 mb-2" />
+              <div v-else class="empty-state-box text-center py-5 px-3 rounded-4 border">
+                <div class="empty-icon-circle mx-auto mb-3">
+                  <Calendar :size="24" />
+                </div>
                 <h4 class="fs-6 fw-bold heading-text mb-1">{{ t('profile.noAppointments') }}</h4>
-                <p class="text-muted small mb-3">You don't have any booked sessions right now.</p>
-                <router-link to="/booking" class="btn btn-sm btn-primary rounded-pill px-4 py-1.5 fw-semibold text-decoration-none">
-                  + {{ t('profile.bookSession') }}
+                <p class="text-muted small mb-4">You don't have any booked sessions right now. Treat yourself to a relaxing salon visit.</p>
+                <router-link to="/booking" class="btn-salon-primary text-decoration-none d-inline-flex align-items-center gap-1.5">
+                  <Sparkles :size="14" />
+                  <span>{{ t('profile.bookSession') }}</span>
                 </router-link>
               </div>
             </div>
 
-            <!-- ========================= -->
             <!-- TAB 2: ORDERS -->
-            <!-- ========================= -->
             <div v-else-if="activeTab === 'orders'" class="d-flex flex-column gap-3">
-              <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+              <div class="d-flex align-items-center justify-content-between pb-3 border-bottom">
                 <div>
-                  <h3 class="fw-bold fs-5 m-0 heading-text">{{ t('profile.recentPurchases') }}</h3>
+                  <h2 class="fw-bold fs-5 m-0 heading-text">{{ t('profile.recentPurchases') }}</h2>
                   <span class="text-muted small">Salon products and home haircare orders</span>
                 </div>
-                <router-link to="/products" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold text-decoration-none">
+                <router-link to="/products" class="btn-salon-outline btn-salon-sm text-decoration-none">
                   {{ t('profile.shopEssentials') }} →
                 </router-link>
               </div>
 
-              <!-- Orders List -->
               <div v-if="customerOrders.length > 0" class="d-flex flex-column gap-3">
                 <div
                   v-for="ord in customerOrders"
                   :key="ord.id"
-                  class="p-3 rounded-4 border bg-white d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 shadow-xs"
+                  class="user-appointment-card p-3 rounded-4 border bg-white d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3"
                 >
                   <div class="d-flex align-items-center gap-3 min-w-0">
-                    <div class="rounded-3 p-2.5 bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                    <div class="order-icon-box d-flex align-items-center justify-content-center flex-shrink-0">
                       <Package :size="20" />
                     </div>
                     <div class="min-w-0">
@@ -404,7 +290,7 @@
                         {{ ord.items?.map(i => i.name).join(', ') || 'Botanical Haircare Pack' }}
                       </div>
                       <div class="small mt-0.5">
-                        <strong class="text-primary">${{ ord.total }}</strong>
+                        <strong class="text-salon">${{ ord.total }}</strong>
                         <span class="text-muted ms-1" style="font-size: 0.74rem;">({{ ord.items?.length || 1 }} items &bull; {{ ord.paymentMethod || 'Paid' }})</span>
                       </div>
                     </div>
@@ -412,35 +298,35 @@
 
                   <div class="d-flex align-items-center gap-2 flex-shrink-0 align-self-end align-self-sm-center">
                     <BaseBadge :status="ord.status || 'Delivered'" size="md" />
-                    <router-link to="/products" class="btn btn-sm btn-link text-primary p-0 fw-semibold text-decoration-none small">
+                    <router-link to="/products" class="text-salon fw-semibold text-decoration-none small ms-1">
                       Buy Again
                     </router-link>
                   </div>
                 </div>
               </div>
 
-              <div v-else class="text-center py-5 rounded-4 border bg-surface-subtle">
-                <ShoppingBag :size="36" class="text-muted opacity-40 mb-2" />
+              <div v-else class="empty-state-box text-center py-5 px-3 rounded-4 border">
+                <div class="empty-icon-circle mx-auto mb-3">
+                  <ShoppingBag :size="24" />
+                </div>
                 <h4 class="fs-6 fw-bold heading-text mb-1">{{ t('profile.noOrders') }}</h4>
-                <p class="text-muted small mb-3">Explore our curated botanical shampoos, scalp oils, and beauty essentials.</p>
-                <router-link to="/products" class="btn btn-sm btn-primary rounded-pill px-4 py-1.5 fw-semibold text-decoration-none">
-                  {{ t('profile.shopEssentials') }}
+                <p class="text-muted small mb-4">Explore our curated botanical shampoos, scalp oils, and beauty essentials.</p>
+                <router-link to="/products" class="btn-salon-primary text-decoration-none d-inline-flex align-items-center gap-1.5">
+                  <span>{{ t('profile.shopEssentials') }}</span>
                 </router-link>
               </div>
             </div>
 
-            <!-- ========================= -->
             <!-- TAB 3: VOUCHERS -->
-            <!-- ========================= -->
             <div v-else-if="activeTab === 'vouchers'" class="d-flex flex-column gap-3">
-              <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+              <div class="d-flex align-items-center justify-content-between pb-3 border-bottom">
                 <div>
-                  <h3 class="fw-bold fs-5 m-0 heading-text">{{ t('profile.activeVouchers') }}</h3>
+                  <h2 class="fw-bold fs-5 m-0 heading-text">{{ t('profile.activeVouchers') }}</h2>
                   <span class="text-muted small">Promotional beauty codes and store discounts</span>
                 </div>
                 <button
                   type="button"
-                  class="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm"
+                  class="btn-salon-primary btn-salon-sm d-inline-flex align-items-center gap-1"
                   @click="showVoucherModal = true"
                 >
                   <Ticket :size="13" />
@@ -448,21 +334,20 @@
                 </button>
               </div>
 
-              <!-- Vouchers Grid -->
               <div class="row g-3">
                 <div v-for="v in vouchers" :key="v.id" class="col-12 col-md-6">
-                  <div class="p-3 rounded-4 border bg-white d-flex flex-column justify-content-between gap-3 h-100 shadow-xs position-relative overflow-hidden">
+                  <div class="voucher-card p-3 rounded-4 border bg-white d-flex flex-column justify-content-between gap-3 h-100">
                     <div class="d-flex align-items-start justify-content-between gap-2">
                       <div class="d-flex align-items-center gap-2">
-                        <div class="rounded-3 p-2 bg-success-subtle text-success flex-shrink-0">
-                          <Ticket :size="18" />
+                        <div class="voucher-icon-box flex-shrink-0">
+                          <Ticket :size="17" />
                         </div>
                         <div>
-                          <strong class="heading-text d-block">{{ v.title }}</strong>
-                          <span class="text-muted" style="font-size: 0.74rem;">Min. spend ${{ v.minSpend }}</span>
+                          <strong class="heading-text d-block small">{{ v.title }}</strong>
+                          <span class="text-muted" style="font-size: 0.72rem;">Min. spend ${{ v.minSpend }}</span>
                         </div>
                       </div>
-                      <span class="badge-code-pill px-2.5 py-1 rounded fw-bold font-monospace" style="font-size: 0.8rem;">
+                      <span class="badge-code-pill px-2.5 py-1 rounded-pill fw-bold font-monospace" style="font-size: 0.75rem;">
                         {{ v.code }}
                       </span>
                     </div>
@@ -475,7 +360,7 @@
                       <span class="text-success fw-bold fs-6">${{ v.discountAmount }} OFF</span>
                       <button
                         type="button"
-                        class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold small"
+                        class="btn-salon-outline btn-salon-sm"
                         @click="applyVoucherToCart(v.code)"
                       >
                         {{ t('profile.useInCart') }} →
@@ -483,6 +368,87 @@
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE COLUMN: Saved Addresses & Billing (4/12) -->
+        <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+          <!-- Saved Addresses -->
+          <div class="profile-ref-card rounded-4 border">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <MapPin :size="16" class="text-salon" />
+                <h3 class="fw-bold fs-6 m-0 heading-text">{{ t('profile.addresses') }}</h3>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-link text-salon p-0 small fw-bold text-decoration-none"
+                @click="openAddAddressModal"
+              >
+                + {{ t('profile.addAddress') }}
+              </button>
+            </div>
+
+            <div v-if="addresses.length > 0" class="d-flex flex-column gap-2.5">
+              <div
+                v-for="addr in addresses"
+                :key="addr.id"
+                class="side-item-box p-3 rounded-3 border d-flex align-items-start justify-content-between gap-2"
+              >
+                <div class="min-w-0">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <strong class="heading-text small">{{ addr.label || 'Home' }}</strong>
+                    <span v-if="addr.isDefault" class="default-pill">Default</span>
+                  </div>
+                  <div class="text-muted small" style="font-size: 0.78rem; line-height: 1.4;">{{ addr.street }}, {{ addr.city }}</div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link text-danger p-1 border-0 flex-shrink-0 opacity-75"
+                  @click="deleteAddress(addr.id)"
+                  title="Remove Address"
+                >
+                  <Trash2 :size="14" />
+                </button>
+              </div>
+            </div>
+            <div v-else class="side-item-box p-3 rounded-3 border text-center text-muted small">
+              No saved addresses yet.
+            </div>
+          </div>
+
+          <!-- Payment Methods -->
+          <div class="profile-ref-card rounded-4 border">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <CreditCard :size="16" class="text-salon" />
+                <h3 class="fw-bold fs-6 m-0 heading-text">{{ t('profile.billing') }}</h3>
+              </div>
+              <span class="verified-pill">Verified</span>
+            </div>
+
+            <div class="d-flex flex-column gap-2.5">
+              <div
+                v-for="method in billingMethods"
+                :key="method.id"
+                class="side-item-box p-3 rounded-3 border d-flex align-items-center justify-content-between gap-2"
+              >
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="pay-icon-box" :class="method.brand === 'ABA PayWay' ? 'text-success' : 'text-salon'">
+                    <CheckCircle2 v-if="method.brand === 'ABA PayWay'" :size="15" />
+                    <CreditCard v-else :size="15" />
+                  </div>
+                  <div>
+                    <strong class="heading-text small d-block" style="line-height: 1.25;">{{ method.brand }}</strong>
+                    <span class="text-muted" style="font-size: 0.74rem;">
+                      {{ method.brand === 'ABA PayWay' ? 'KHQR Ready' : `•••• ${method.last4} · Exp ${method.expiry}` }}
+                    </span>
+                  </div>
+                </div>
+                <span v-if="method.isDefault" class="default-pill">Primary</span>
+                <span v-else class="text-muted small" style="font-size: 0.72rem;">Ready</span>
               </div>
             </div>
           </div>
@@ -642,6 +608,7 @@ const { applyPromo } = useCart()
 const {
   account,
   addresses,
+  billingMethods,
   vouchers,
   fetchAccountFromBackend,
   updateAccount,
@@ -652,7 +619,26 @@ const {
 
 const activeTab = ref('appointments')
 const primaryAddress = computed(() => (addresses.value && addresses.value.length > 0 ? addresses.value[0] : null))
-const customerOrders = computed(() => orders.value || [])
+
+// Only show orders belonging to the currently logged-in user
+const customerOrders = computed(() => {
+  const list = orders.value || []
+  const myId = account.value?.id
+  const myEmail = String(account.value?.email || '').trim().toLowerCase()
+  if (!myId && !myEmail) return []
+
+  return list.filter((ord) => {
+    if (myId && ord.customerId !== undefined && ord.customerId !== null) {
+      return String(ord.customerId) === String(myId)
+    }
+    const ordEmail = String(ord.customerEmail || '').trim().toLowerCase()
+    return Boolean(myEmail && ordEmail && ordEmail === myEmail)
+  })
+})
+
+const loyaltyPoints = computed(() => {
+  return bookings.value.length * 50 + customerOrders.value.length * 100
+})
 
 // Handle Booking Cancellation
 const handleCancelBooking = (bookingId) => {
@@ -812,219 +798,470 @@ onMounted(async () => {
 <style scoped>
 .profile-layout-container {
   min-height: 100vh;
-  padding-top: 74px;
-  background-color: color-mix(in srgb, var(--storefront-bg, #f4f6f9) 76%, transparent);
+  padding-top: 104px;
+  background-color: var(--storefront-bg, #faf8f5);
 }
 
 .heading-text {
   color: var(--text-heading-color, #0f172a);
 }
 
-.profile-ref-card {
-  background-color: var(--storefront-surface, #ffffff);
-  border-color: var(--border-clr, #e2e8f0) !important;
-  padding: 1.5rem !important;
+.text-salon {
+  color: var(--primary-color, #ea7a38) !important;
 }
 
-/* IDENTITY CARD (Large & Square / Cornered "ធំបែបជ្រុង") */
-.ref-avatar-box {
-  width: 100%;
-  max-width: 260px;
-  aspect-ratio: 1 / 1;
-  border-radius: 22px;
-  background-color: var(--surface-ground, #f1f5f9);
-  border: 2.5px solid var(--border-clr, #e2e8f0);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+/* ==========================================
+   UNIFIED COMPACT PROFILE HERO + STATS
+   ========================================== */
+.profile-hero-card {
+  background: linear-gradient(135deg, #ffffff 0%, #fffaf5 100%);
+  border-color: var(--border-clr, #e8e2da) !important;
+  overflow: hidden;
 }
 
-.ref-avatar-box:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary-color, #EA7A38);
-  box-shadow: 0 10px 28px rgba(234, 122, 56, 0.22);
+.profile-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px;
 }
 
-.avatar-hover-overlay {
-  transition: opacity 0.2s ease;
-  backdrop-filter: blur(2px);
-}
-
-.ref-avatar-box:hover .avatar-hover-overlay {
-  opacity: 1 !important;
-}
-
-.ref-online-status {
-  width: 18px;
-  height: 18px;
-  background-color: #10b981;
-  border: 3px solid #ffffff !important;
-}
-
-.btn-ref-icon-circle {
-  width: 40px;
-  height: 40px;
-  background-color: var(--surface-ground, #f8fafc);
-  border-color: var(--border-clr, #e2e8f0) !important;
-  color: var(--text-heading-color, #0f172a);
-  transition: all 0.2s ease;
-}
-
-.btn-ref-icon-circle:hover {
-  background-color: var(--primary-color-soft, rgba(234, 122, 56, 0.12));
-  color: var(--primary-color, #EA7A38);
-}
-
-.btn-ref-primary-action {
-  background-color: var(--primary-color, #EA7A38);
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.btn-ref-primary-action:hover {
-  background-color: var(--primary-color-dark, #D46222);
-  transform: translateY(-1px);
-}
-
-/* 4 USER STATS STRIP */
-.stats-user-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-}
-
-@media (min-width: 992px) {
-  .stats-user-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-  }
-}
-
-.ref-stat-user-card {
-  background-color: var(--surface-ground, #f8fafc);
-  border: 1px solid var(--border-clr, #e2e8f0);
-  border-radius: 14px;
-  padding: 0.85rem 1rem;
+.hero-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 18px;
   min-width: 0;
 }
 
-.ref-stat-user-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary-color, #EA7A38);
-  box-shadow: 0 4px 12px rgba(234, 122, 56, 0.08);
+.hero-avatar-frame {
+  width: 82px;
+  height: 82px;
+  border-radius: 22px;
+  background-color: var(--surface-ground, #f4efe9);
+  border: 2.5px solid rgba(234, 122, 56, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.ref-stat-user-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+.hero-avatar-frame:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-color, #ea7a38);
+}
+
+.hero-avatar-frame:hover .avatar-hover-overlay {
+  opacity: 1 !important;
+}
+
+.hero-camera-badge {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ea7a38;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-user-name {
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.vip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(234, 122, 56, 0.12);
+  color: #b85319;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Integrated 4-Column Stats Bar */
+.hero-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--border-clr, #eee7de);
+  background: rgba(250, 248, 245, 0.65);
+}
+
+@media (min-width: 768px) {
+  .hero-stats-bar {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.hero-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-right: 1px solid var(--border-clr, #eee7de);
+  border-bottom: 1px solid var(--border-clr, #eee7de);
+}
+
+@media (min-width: 768px) {
+  .hero-stat-item {
+    border-bottom: none;
+  }
+  .hero-stat-item:last-child {
+    border-right: none;
+  }
+}
+
+.hero-stat-btn {
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.hero-stat-btn:hover {
+  background: rgba(234, 122, 56, 0.05);
+}
+
+.stat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid var(--border-clr, #e2e8f0);
-  background-color: #ffffff;
 }
 
-.ref-stat-user-num {
-  font-size: 1.25rem;
+.icon-warm {
+  background: rgba(234, 122, 56, 0.12);
+  color: #d46222;
+}
+
+.icon-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+}
+
+.icon-slate {
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+}
+
+.icon-emerald {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.stat-num {
+  font-size: 1.2rem;
   font-weight: 800;
-  line-height: 1.1;
-  color: var(--text-heading-color, #0f172a);
+  line-height: 1.15;
 }
 
-.ref-stat-user-label {
-  font-size: 0.75rem;
-  color: var(--text-muted, #64748b);
-  line-height: 1.25;
+.stat-label {
+  font-size: 0.74rem;
+  color: #64748b;
   margin-top: 2px;
-  white-space: nowrap;
 }
 
-/* TAB PILLS */
+/* ==========================================
+   WARM SALON BUTTONS
+   ========================================== */
+.btn-salon-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0.54rem 1.2rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ea7a38 0%, #d46222 100%);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.btn-salon-primary:hover {
+  filter: brightness(0.95);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-salon-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(234, 122, 56, 0.38);
+  background: rgba(234, 122, 56, 0.06);
+  color: #c2571a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-salon-outline:hover {
+  background: rgba(234, 122, 56, 0.14);
+  border-color: #ea7a38;
+  color: #b24d14;
+}
+
+.btn-salon-sm {
+  padding: 0.4rem 0.95rem;
+  font-size: 0.78rem;
+}
+
+.btn-salon-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-clr, #e8e2da);
+  background: #ffffff;
+  color: var(--text-heading-color, #334155);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-salon-icon:hover {
+  border-color: var(--primary-color, #ea7a38);
+  color: var(--primary-color, #ea7a38);
+}
+
+.btn-salon-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0.52rem 1.05rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(220, 38, 38, 0.25);
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-salon-logout:hover {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+/* ==========================================
+   WORKSPACE CARDS & TABS
+   ========================================== */
+.profile-ref-card {
+  background-color: var(--storefront-surface, #ffffff);
+  border-color: var(--border-clr, #e8e2da) !important;
+  padding: 1.5rem;
+}
+
 .tabs-navigation-strip {
-  background-color: var(--surface-ground, #f8fafc);
-  border: 1px solid var(--border-clr, #e2e8f0);
-  padding: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--surface-ground, #f7f4f0);
+  border: 1px solid var(--border-clr, #e8e2da);
+  padding: 5px;
   border-radius: 14px;
 }
 
 .btn-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background-color: transparent;
   color: var(--text-muted, #64748b);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  padding: 0.45rem 1rem;
+  padding: 0.5rem 1rem;
   border-radius: 10px !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.2s ease;
 }
 
 .btn-tab-pill:hover {
-  color: var(--primary-color, #EA7A38);
+  color: var(--primary-color, #ea7a38);
   background-color: rgba(234, 122, 56, 0.08);
 }
 
 .btn-tab-pill.active {
-  background-color: var(--primary-color, #EA7A38);
+  background: linear-gradient(135deg, #ea7a38 0%, #d46222 100%);
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(234, 122, 56, 0.22);
 }
 
 .tab-count-badge {
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.15rem 0.5rem;
+  padding: 0.14rem 0.5rem;
   border-radius: 999px;
   line-height: 1.1;
 }
 
-/* APPOINTMENT CARD */
-.user-appointment-card {
-  border-color: var(--border-clr, #e2e8f0) !important;
-  transition: all 0.2s ease;
+.badge-active {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }
 
-.user-appointment-card:hover {
-  border-color: var(--primary-color, #EA7A38) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+.badge-idle {
+  background: rgba(15, 23, 42, 0.07);
+  color: #475569;
+}
+
+.user-appointment-card,
+.voucher-card {
+  border-color: var(--border-clr, #e8e2da) !important;
+  transition: border-color 0.2s ease;
+}
+
+.user-appointment-card:hover,
+.voucher-card:hover {
+  border-color: rgba(234, 122, 56, 0.45) !important;
+}
+
+.order-icon-box,
+.voucher-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(234, 122, 56, 0.1);
+  color: var(--primary-color, #ea7a38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state-box {
+  background-color: var(--surface-ground, #faf8f5);
+  border-color: var(--border-clr, #e8e2da) !important;
+}
+
+.empty-icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(234, 122, 56, 0.1);
+  color: var(--primary-color, #ea7a38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.side-item-box {
+  background-color: var(--surface-ground, #faf8f5);
+  border-color: var(--border-clr, #e8e2da) !important;
+}
+
+.default-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(234, 122, 56, 0.12);
+  color: #c2571a;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.verified-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.pay-icon-box {
+  width: 34px;
+  height: 30px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-clr, #e8e2da);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .badge-time-pill {
-  background-color: var(--primary-color-soft, rgba(234, 122, 56, 0.12));
-  color: var(--primary-color, #EA7A38);
+  background-color: rgba(234, 122, 56, 0.12);
+  color: #c2571a;
   font-weight: 600;
 }
 
 .badge-code-pill {
-  background-color: var(--surface-ground, #f1f5f9);
-  color: var(--primary-color, #EA7A38);
-  border: 1px solid var(--border-clr, #e2e8f0);
+  background-color: var(--surface-ground, #f7f4f0);
+  color: #c2571a;
+  border: 1px solid var(--border-clr, #e8e2da);
 }
 
 .bg-surface-subtle {
-  background-color: #fafbfc;
-  border-color: var(--border-clr, #e2e8f0) !important;
+  background-color: var(--surface-ground, #faf8f5);
+  border-color: var(--border-clr, #e8e2da) !important;
 }
 
-.shadow-xs {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-/* MODAL AVATAR UPLOAD (Square / Cornered "បែបជ្រុង") */
+/* MODAL AVATAR UPLOAD */
 .ref-modal-avatar-wrapper {
   width: 120px;
   height: 120px;
   border-radius: 18px;
-  border: 2.5px solid var(--primary-color, #EA7A38);
-  box-shadow: 0 4px 16px rgba(234, 122, 56, 0.18);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  border: 2.5px solid var(--primary-color, #ea7a38);
+  transition: transform 0.2s ease;
 }
 
 .ref-modal-avatar-wrapper:hover {
   transform: scale(1.03);
-  box-shadow: 0 6px 20px rgba(234, 122, 56, 0.28);
 }
 
 .modal-avatar-overlay {
@@ -1035,5 +1272,10 @@ onMounted(async () => {
 
 .ref-modal-avatar-wrapper:hover .modal-avatar-overlay {
   opacity: 1;
+}
+
+.avatar-hover-overlay {
+  transition: opacity 0.2s ease;
+  backdrop-filter: blur(2px);
 }
 </style>

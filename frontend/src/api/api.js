@@ -86,6 +86,7 @@ const SKIP_PATHS = [
     '/auth/login',
     '/auth/register',
     '/auth/telegram-login',
+    '/auth/telegram/session',
     '/auth/verify-otp',
     '/auth/refresh-token',
     '/auth/change-default-password',

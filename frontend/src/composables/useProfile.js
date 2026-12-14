@@ -121,21 +121,54 @@ function saveJson(key, value) {
   }
 }
 
+function getUserScope(acc) {
+  const raw = acc?.id ? `id_${acc.id}` : (acc?.email ? `email_${String(acc.email).toLowerCase()}` : 'guest')
+  return raw.replace(/[^a-z0-9_@.-]/gi, '_')
+}
+
+function scopedKey(baseKey, acc) {
+  return `${baseKey}__${getUserScope(acc)}`
+}
+
+function isDemoAlisa(acc) {
+  return String(acc?.email || '').toLowerCase() === 'alisa.gitten2910@gmail.com'
+}
+
+const defaultCustomerBilling = [
+  {
+    id: 'PAY-ABA',
+    brand: 'ABA PayWay',
+    last4: '',
+    holder: 'Customer',
+    expiry: 'KHQR',
+    isDefault: true
+  }
+]
+
 const account = ref(loadJson(KEYS.account, defaultAccount))
-const pets = ref(loadJson(KEYS.pets, defaultPets))
-const addresses = ref(loadJson(KEYS.addresses, defaultAddresses))
-const billingMethods = ref(loadJson(KEYS.billing, defaultBilling))
-const vouchers = ref(loadJson(KEYS.vouchers, defaultVouchers))
-const supportTickets = ref(loadJson(KEYS.tickets, []))
-const favoriteProductIds = ref(loadJson(KEYS.favorites, []))
+const pets = ref(loadJson(scopedKey(KEYS.pets, account.value), isDemoAlisa(account.value) ? defaultPets : []))
+const addresses = ref(loadJson(scopedKey(KEYS.addresses, account.value), isDemoAlisa(account.value) ? defaultAddresses : []))
+const billingMethods = ref(loadJson(scopedKey(KEYS.billing, account.value), isDemoAlisa(account.value) ? defaultBilling : defaultCustomerBilling))
+const vouchers = ref(loadJson(scopedKey(KEYS.vouchers, account.value), defaultVouchers))
+const supportTickets = ref(loadJson(scopedKey(KEYS.tickets, account.value), []))
+const favoriteProductIds = ref(loadJson(scopedKey(KEYS.favorites, account.value), []))
+
+const reloadScopedDataForAccount = (acc) => {
+  pets.value = loadJson(scopedKey(KEYS.pets, acc), isDemoAlisa(acc) ? defaultPets : [])
+  addresses.value = loadJson(scopedKey(KEYS.addresses, acc), isDemoAlisa(acc) ? defaultAddresses : [])
+  billingMethods.value = loadJson(scopedKey(KEYS.billing, acc), isDemoAlisa(acc) ? defaultBilling : defaultCustomerBilling)
+  vouchers.value = loadJson(scopedKey(KEYS.vouchers, acc), defaultVouchers)
+  supportTickets.value = loadJson(scopedKey(KEYS.tickets, acc), [])
+  favoriteProductIds.value = loadJson(scopedKey(KEYS.favorites, acc), [])
+}
 
 watch(account, (val) => saveJson(KEYS.account, val), { deep: true })
-watch(pets, (val) => saveJson(KEYS.pets, val), { deep: true })
-watch(addresses, (val) => saveJson(KEYS.addresses, val), { deep: true })
-watch(billingMethods, (val) => saveJson(KEYS.billing, val), { deep: true })
-watch(vouchers, (val) => saveJson(KEYS.vouchers, val), { deep: true })
-watch(supportTickets, (val) => saveJson(KEYS.tickets, val), { deep: true })
-watch(favoriteProductIds, (val) => saveJson(KEYS.favorites, val), { deep: true })
+watch(pets, (val) => saveJson(scopedKey(KEYS.pets, account.value), val), { deep: true })
+watch(addresses, (val) => saveJson(scopedKey(KEYS.addresses, account.value), val), { deep: true })
+watch(billingMethods, (val) => saveJson(scopedKey(KEYS.billing, account.value), val), { deep: true })
+watch(vouchers, (val) => saveJson(scopedKey(KEYS.vouchers, account.value), val), { deep: true })
+watch(supportTickets, (val) => saveJson(scopedKey(KEYS.tickets, account.value), val), { deep: true })
+watch(favoriteProductIds, (val) => saveJson(scopedKey(KEYS.favorites, account.value), val), { deep: true })
 
 export function useProfile() {
   const defaultAddress = computed(() => addresses.value.find(a => a.isDefault) || addresses.value[0] || null)
@@ -143,17 +176,31 @@ export function useProfile() {
 
   const setAccountFromBackend = (backendUser) => {
     if (!backendUser) return account.value
+    const prevScope = getUserScope(account.value)
+    const isDifferentUser =
+      (backendUser.id !== undefined && account.value.id !== undefined && String(backendUser.id) !== String(account.value.id)) ||
+      (backendUser.email && account.value.email && String(backendUser.email).toLowerCase() !== String(account.value.email).toLowerCase())
+
     const next = {
       ...account.value,
       id: backendUser.id ?? account.value.id,
-      name: backendUser.name || account.value.name,
-      email: backendUser.email || account.value.email,
-      phone: backendUser.phone || account.value.phone,
-      avatar: backendUser.avatar ? resolveAssetUrl(backendUser.avatar) : account.value.avatar,
+      name: backendUser.name || (isDifferentUser ? 'Guest' : account.value.name),
+      email: backendUser.email || (isDifferentUser ? '' : account.value.email),
+      phone: backendUser.phone !== undefined && backendUser.phone !== null
+        ? backendUser.phone
+        : (isDifferentUser ? '' : account.value.phone),
+      avatar: backendUser.avatar
+        ? resolveAssetUrl(backendUser.avatar)
+        : (isDifferentUser ? defaultAccount.avatar : account.value.avatar),
       role: backendUser.role?.name || backendUser.role || account.value.role
     }
     account.value = next
     saveJson(KEYS.account, next)
+
+    if (getUserScope(next) !== prevScope) {
+      reloadScopedDataForAccount(next)
+    }
+
     return next
   }
 
